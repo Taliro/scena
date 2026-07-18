@@ -1,0 +1,215 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="ScenaGlassBaseColor">#0A0D14</Color>
+    <Color x:Key="ScenaGlassSurfaceColor">#B5232831</Color>
+    <Color x:Key="ScenaGlassSurfaceStrongColor">#D02B3039</Color>
+    <Color x:Key="ScenaGlassDeepColor">#C4141820</Color>
+    <Color x:Key="ScenaGlassAccentSoftColor">#573FB5C8</Color>
+
+    <SolidColorBrush x:Key="ScenaWindowBaseBrush" Color="#FF0A0E15" />
+    <LinearGradientBrush x:Key="ScenaWindowSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#FF080C14" />
+        <GradientStop Offset="0.5" Color="#FF0A1020" />
+        <GradientStop Offset="1" Color="#FF100D1D" />
+    </LinearGradientBrush>
+    <RadialGradientBrush
+        x:Key="ScenaBackgroundCyanLightBrush"
+        Center="0.02,0.96"
+        GradientOrigin="0.02,0.96"
+        RadiusX="0.72"
+        RadiusY="0.74">
+        <GradientStop Offset="0" Color="#B50AA9DD" />
+        <GradientStop Offset="0.38" Color="#60116CA4" />
+        <GradientStop Offset="1" Color="#000A0D14" />
+    </RadialGradientBrush>
+    <RadialGradientBrush
+        x:Key="ScenaBackgroundIndigoLightBrush"
+        Center="0.58,1.04"
+        GradientOrigin="0.58,1.04"
+        RadiusX="0.66"
+        RadiusY="0.72">
+        <GradientStop Offset="0" Color="#714C55D5" />
+        <GradientStop Offset="0.45" Color="#352B347F" />
+        <GradientStop Offset="1" Color="#000A0D14" />
+    </RadialGradientBrush>
+    <RadialGradientBrush
+        x:Key="ScenaBackgroundPurpleLightBrush"
+        Center="1.02,0.94"
+        GradientOrigin="1.02,0.94"
+        RadiusX="0.62"
+        RadiusY="0.70">
+        <GradientStop Offset="0" Color="#9A8A2FAE" />
+        <GradientStop Offset="0.42" Color="#4D52206E" />
+        <GradientStop Offset="1" Color="#000A0D14" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="ScenaBackgroundShadeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#5A02050B" />
+        <GradientStop Offset="0.54" Color="#16050A13" />
+        <GradientStop Offset="1" Color="#00000000" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ScenaGlassStrokeBrush" Color="#A0727B86" />
+    <SolidColorBrush x:Key="ScenaGlassStrokeStrongBrush" Color="#C27BE7EF" />
+    <SolidColorBrush x:Key="ScenaButtonSurfaceBrush" Color="#805A6470" />
+    <SolidColorBrush x:Key="ScenaButtonSurfacePointerOverBrush" Color="#9C68737F" />
+    <SolidColorBrush x:Key="ScenaButtonSurfacePressedBrush" Color="#B0606B77" />
+    <SolidColorBrush x:Key="ScenaButtonSurfaceDisabledBrush" Color="#405A6470" />
+    <SolidColorBrush x:Key="ScenaButtonAccentBrush" Color="#D242C6D3" />
+    <SolidColorBrush x:Key="ScenaButtonAccentPointerOverBrush" Color="#E553D5E1" />
+    <SolidColorBrush x:Key="ScenaPlacementTileBrush" Color="#42FFFFFF" />
+    <LinearGradientBrush x:Key="ScenaInsetFrameBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D09BA6B2" />
+        <GradientStop Offset="0.46" Color="#856B7480" />
+        <GradientStop Offset="1" Color="#C2282E38" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ScenaInsetShadowBrush" Color="#D20A0E16" />
+    <LinearGradientBrush x:Key="ScenaPrimaryGradientBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Offset="0" Color="#FF22DCE8" />
+        <GradientStop Offset="0.52" Color="#FF45C7F0" />
+        <GradientStop Offset="1" Color="#FF9A4DE4" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScenaGlassCardBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#CA4A5461" />
+        <GradientStop Offset="0.46" Color="#BE3E4753" />
+        <GradientStop Offset="1" Color="#B42F3743" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScenaGlassCardStrongBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D25B6572" />
+        <GradientStop Offset="0.52" Color="#CD48525E" />
+        <GradientStop Offset="1" Color="#C039424E" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScenaSwitcherSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#B04A5461" />
+        <GradientStop Offset="0.5" Color="#A43E4753" />
+        <GradientStop Offset="1" Color="#96303743" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScenaGlassDeepBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D02B333F" />
+        <GradientStop Offset="0.55" Color="#C5202732" />
+        <GradientStop Offset="1" Color="#BC181E28" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScenaPlacementSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#C1324252" />
+        <GradientStop Offset="0.48" Color="#BF222C3B" />
+        <GradientStop Offset="1" Color="#BD34283E" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ScenaAccentSoftBrush" Color="{StaticResource ScenaGlassAccentSoftColor}" />
+    <SolidColorBrush x:Key="ScenaModalScrimBrush" Color="#B3080B11" />
+    <SolidColorBrush x:Key="ScenaLayoutPaneBrush" Color="#B63B424D" />
+    <SolidColorBrush x:Key="ScenaLayoutPaneAccentBrush" Color="#D845B9C8" />
+
+    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#20101418" />
+    <StaticResource x:Key="CardBackgroundFillColorDefaultBrush" ResourceKey="ScenaGlassCardBrush" />
+    <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="ScenaGlassCardStrongBrush" />
+    <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="ScenaGlassStrokeBrush" />
+    <StaticResource x:Key="SurfaceStrokeColorDefaultBrush" ResourceKey="ScenaGlassStrokeBrush" />
+    <StaticResource x:Key="SurfaceStrokeColorFlyoutBrush" ResourceKey="ScenaGlassStrokeBrush" />
+    <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#E3242931" />
+    <StaticResource x:Key="ControlFillColorDefaultBrush" ResourceKey="ScenaButtonSurfaceBrush" />
+    <StaticResource x:Key="ControlFillColorSecondaryBrush" ResourceKey="ScenaButtonSurfacePointerOverBrush" />
+    <StaticResource x:Key="ControlFillColorTertiaryBrush" ResourceKey="ScenaButtonSurfacePressedBrush" />
+    <StaticResource x:Key="ControlStrokeColorDefaultBrush" ResourceKey="ScenaGlassStrokeBrush" />
+    <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#405F6976" />
+    <SolidColorBrush x:Key="SubtleFillColorTransparentBrush" Color="#002B3036" />
+    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#783A414B" />
+    <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#98474F5A" />
+    <StaticResource x:Key="AccentFillColorDefaultBrush" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="AccentFillColorSecondaryBrush" ResourceKey="ScenaButtonAccentPointerOverBrush" />
+    <StaticResource x:Key="AccentFillColorTertiaryBrush" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="ButtonBackground" ResourceKey="ScenaButtonSurfaceBrush" />
+    <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ScenaButtonSurfacePointerOverBrush" />
+    <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ScenaButtonSurfacePressedBrush" />
+    <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="ScenaButtonSurfaceDisabledBrush" />
+    <StaticResource x:Key="ToggleButtonBackground" ResourceKey="ScenaButtonSurfaceBrush" />
+    <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ScenaButtonSurfacePointerOverBrush" />
+    <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="ScenaButtonSurfacePressedBrush" />
+    <StaticResource x:Key="AccentButtonBackground" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="ScenaButtonAccentPointerOverBrush" />
+    <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="ScenaButtonSurfaceDisabledBrush" />
+    <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#00FFFFFF" />
+    <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ScenaButtonAccentPointerOverBrush" />
+    <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="ScenaButtonAccentBrush" />
+    <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="ScenaGlassStrokeStrongBrush" />
+    <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="ScenaGlassStrokeStrongBrush" />
+    <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="ScenaGlassStrokeStrongBrush" />
+    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#FF60EDF5" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FF071015" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#D9071015" />
+    <ThemeShadow x:Key="ScenaSurfaceShadow" />
+
+    <Style x:Key="ScenaElevatedSurfaceStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource ScenaGlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Shadow" Value="{StaticResource ScenaSurfaceShadow}" />
+    </Style>
+
+    <Style x:Key="ScenaInsetSurfaceStyle" TargetType="ContentControl">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border
+                        Padding="2"
+                        Background="{ThemeResource ScenaInsetFrameBrush}"
+                        BorderBrush="{ThemeResource ScenaGlassStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <Border
+                            Background="{ThemeResource ScenaPlacementSurfaceBrush}"
+                            BorderBrush="{ThemeResource ScenaInsetShadowBrush}"
+                            BorderThickness="2"
+                            CornerRadius="3">
+                            <ContentPresenter
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ScenaGlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,7" />
+    </Style>
+    <Style TargetType="ToggleButton">
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ScenaGlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="36" />
+    </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="Background" Value="{ThemeResource ScenaGlassDeepBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ScenaGlassStrokeBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style TargetType="AutoSuggestBox">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="42" />
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Background" Value="{ThemeResource ScenaGlassDeepBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ScenaGlassStrokeBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style TargetType="ListViewItem">
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+</ResourceDictionary>

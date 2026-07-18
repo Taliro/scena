@@ -1,0 +1,45 @@
+# .NET
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+*.trx
+*.coverage
+*.coveragexml
+
+# Rust
+**/target/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Validation locale
+.validation/
+coverage/
+coverage.*
+
+# Publication et installeur
+artifacts/
+installer/Output/
+installer/*.exe
+installer/*.tmp
+*.appx
+*.appinstaller
+*.appxsym
+*.appxupload
+*.msix
+*.msixbundle
+*.issig
+
+# Certificats de signature privés
+*.pfx
+*.p12
+
+# Journaux et fichiers système locaux
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

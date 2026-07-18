@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Scena.Scenes/Scena.Scenes.csproj" />
+  </ItemGroup>
+</Project>
+

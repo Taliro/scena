@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>Scena.Desktop</RootNamespace>
+    <AssemblyName>Scena.Desktop</AssemblyName>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Brand\Scena.ico</ApplicationIcon>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Company>Scena</Company>
+    <Product>Scena</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Scena.AgentControl/Scena.AgentControl.csproj" />
+    <ProjectReference Include="../Scena.Layouts/Scena.Layouts.csproj" />
+    <ProjectReference Include="../Scena.Scenes/Scena.Scenes.csproj" />
+    <ProjectReference Include="../Scena.Workflows/Scena.Workflows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Brand\ScenaLogo.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Brand\Scena.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <PropertyGroup>
+    <ScenaAgentDirectory>$(MSBuildProjectDirectory)\..\Scena.Agent</ScenaAgentDirectory>
+    <ScenaAgentProfile Condition="'$(Configuration)' == 'Release'">release</ScenaAgentProfile>
+    <ScenaAgentProfile Condition="'$(ScenaAgentProfile)' == ''">debug</ScenaAgentProfile>
+  </PropertyGroup>
+  <Target Name="BuildScenaAgent" BeforeTargets="Build">
+    <Exec
+      WorkingDirectory="$(ScenaAgentDirectory)"
+      Command="cargo build --locked $(ScenaAgentReleaseArgument)" />
+    <Copy
+      SourceFiles="$(ScenaAgentDirectory)\target\$(ScenaAgentProfile)\scena-agent.exe"
+      DestinationFolder="$(OutDir)"
+      SkipUnchangedFiles="true" />
+  </Target>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <ScenaAgentReleaseArgument>--release</ScenaAgentReleaseArgument>
+  </PropertyGroup>
+</Project>

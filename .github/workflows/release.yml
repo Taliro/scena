@@ -1,0 +1,112 @@
+name: Publier le setup
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Construire et publier Scena
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@v6
+
+      - name: Déterminer la version
+        id: version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG_NAME -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+            throw "Le tag '$env:TAG_NAME' doit suivre le format v1.2.3 ou 1.2.3."
+          }
+
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Installer .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Préparer Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Installer Inno Setup
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) {
+            throw "L'installation d'Inno Setup a échoué avec le code $LASTEXITCODE."
+          }
+
+          $candidates = @(
+            (Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 7\ISCC.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe')
+          )
+          $compiler = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $compiler) {
+            throw 'ISCC.exe est introuvable après installation.'
+          }
+
+          "ISCC_PATH=$compiler" >> $env:GITHUB_ENV
+
+      - name: Construire le setup
+        env:
+          SCENA_VERSION: ${{ steps.version.outputs.value }}
+        run: ./scripts/build-installer.ps1 -Version $env:SCENA_VERSION
+
+      - name: Calculer le SHA-256
+        env:
+          SCENA_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $setupName = "Scena-Setup-$env:SCENA_VERSION-win-x64.exe"
+          $setupPath = Join-Path $PWD "artifacts\installer\$setupName"
+          if (-not (Test-Path -LiteralPath $setupPath)) {
+            throw "Le setup attendu est introuvable : $setupPath"
+          }
+
+          $hash = (Get-FileHash -LiteralPath $setupPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $setupName" | Set-Content -LiteralPath "$setupPath.sha256" -Encoding ascii -NoNewline
+
+      - name: Déposer le setup dans la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+          SCENA_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $setupPath = Join-Path $PWD "artifacts\installer\Scena-Setup-$env:SCENA_VERSION-win-x64.exe"
+          $checksumPath = "$setupPath.sha256"
+
+          gh release view $env:TAG_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG_NAME $setupPath $checksumPath --clobber
+          }
+          else {
+            gh release create $env:TAG_NAME $setupPath $checksumPath `
+              --verify-tag `
+              --generate-notes `
+              --title "Scena $env:SCENA_VERSION"
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "La publication de la Release a échoué avec le code $LASTEXITCODE."
+          }

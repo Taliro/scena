@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Scena.AgentControl/Scena.AgentControl.csproj" />
+    <ProjectReference Include="../../src/Scena.Layouts/Scena.Layouts.csproj" />
+    <ProjectReference Include="../../src/Scena.Scenes/Scena.Scenes.csproj" />
+    <ProjectReference Include="../../src/Scena.Workflows/Scena.Workflows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Scena.Desktop/Interventions/Hotkeys/Mapping/IShortcutKeyMapper.cs"
+             Link="Desktop/Hotkeys/IShortcutKeyMapper.cs" />
+    <Compile Include="../../src/Scena.Desktop/Interventions/Hotkeys/Mapping/WindowsShortcutKeyMapper.cs"
+             Link="Desktop/Hotkeys/WindowsShortcutKeyMapper.cs" />
+  </ItemGroup>
+</Project>

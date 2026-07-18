@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Scena.AgentControl/Scena.AgentControl.csproj" />
+    <Project Path="src/Scena.Desktop/Scena.Desktop.csproj" />
+    <Project Path="src/Scena.Layouts/Scena.Layouts.csproj" />
+    <Project Path="src/Scena.Scenes/Scena.Scenes.csproj" />
+    <Project Path="src/Scena.Workflows/Scena.Workflows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Scena.Core.Tests/Scena.Core.Tests.csproj" />
+    <Project Path="tests/Scena.Desktop.Tests/Scena.Desktop.Tests.csproj" />
+  </Folder>
+</Solution>

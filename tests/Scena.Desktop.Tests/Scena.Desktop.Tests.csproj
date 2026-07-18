@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Scena.AgentControl/Scena.AgentControl.csproj" />
+    <ProjectReference Include="../../src/Scena.Layouts/Scena.Layouts.csproj" />
+    <ProjectReference Include="../../src/Scena.Workflows/Scena.Workflows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Scena.Desktop/Programs/Launching/*.cs"
+             LinkBase="DesktopSource/Programs/Launching" />
+    <Compile Include="../../src/Scena.Desktop/Programs/Icons/IProgramIconProvider.cs"
+             Link="DesktopSource/Programs/Icons/IProgramIconProvider.cs" />
+    <Compile Include="../../src/Scena.Desktop/Interventions/Runtime/**/*.cs"
+             LinkBase="DesktopSource/Interventions/Runtime" />
+    <Compile Include="../../src/Scena.Desktop/AdaptiveTracking/**/*.cs"
+             LinkBase="DesktopSource/AdaptiveTracking" />
+    <Compile Include="../../src/Scena.Desktop/WorkflowExecution/**/*.cs"
+             LinkBase="DesktopSource/WorkflowExecution" />
+    <Compile Include="../../src/Scena.Desktop/Discovery/IObservedWindowSource.cs"
+             Link="DesktopSource/Discovery/IObservedWindowSource.cs" />
+    <Compile Include="../../src/Scena.Desktop/Discovery/ObservedWindowViewModel.cs"
+             Link="DesktopSource/Discovery/ObservedWindowViewModel.cs" />
+    <Compile Include="../../src/Scena.Desktop/Discovery/Monitors/*.cs"
+             LinkBase="DesktopSource/Discovery/Monitors" />
+    <Compile Include="../../src/Scena.Desktop/Interventions/Shortcuts/*.cs"
+             LinkBase="DesktopSource/Interventions/Shortcuts" />
+    <Compile Include="../../src/Scena.Desktop/Workspace/Editing/*.cs"
+             LinkBase="DesktopSource/Workspace/Editing" />
+    <Compile Include="../../src/Scena.Desktop/Workspace/LayoutPresets/*.cs"
+             LinkBase="DesktopSource/Workspace/LayoutPresets" />
+    <Compile Include="../../src/Scena.Desktop/Workspace/Interaction/*.cs"
+             LinkBase="DesktopSource/Workspace/Interaction" />
+    <Compile Include="../../src/Scena.Desktop/Workspace/WorkflowTabViewModel.cs"
+             Link="DesktopSource/Workspace/WorkflowTabViewModel.cs" />
+    <Compile Include="../../src/Scena.Desktop/Workspace/Catalog/*.cs"
+             LinkBase="DesktopSource/Workspace/Catalog" />
+  </ItemGroup>
+</Project>

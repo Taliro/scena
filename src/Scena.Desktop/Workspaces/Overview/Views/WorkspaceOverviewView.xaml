@@ -1,0 +1,191 @@
+<UserControl
+    x:Class="Scena.Desktop.Workspaces.Overview.Views.WorkspaceOverviewView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:layoutEditor="using:Scena.Desktop.LayoutEditor.Controls"
+    xmlns:layoutDesign="using:Scena.Desktop.Workspaces.LayoutDesign"
+    xmlns:workspace="using:Scena.Desktop.Workspaces">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Padding="24,18,24,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="2,0,2,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="3">
+                    <TextBlock
+                        FontSize="28"
+                        FontWeight="SemiBold"
+                        Text="{Binding Workspace.ActiveWorkspaceName, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{Binding Workspace.Summary, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Text="{Binding Execution.Message, Mode=OneWay}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Button
+                        Padding="12,6"
+                        AutomationProperties.Name="{StaticResource ApplyWorkspaceAutomation}"
+                        Click="OnApplyWorkspaceClick"
+                        CornerRadius="4"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <SymbolIcon Symbol="Play" />
+                            <TextBlock Text="{StaticResource Apply}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Padding="12,6"
+                        AutomationProperties.Name="{StaticResource EditWorkspaceAutomation}"
+                        Click="OnEditWorkspaceClick"
+                        CornerRadius="4">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <SymbolIcon Symbol="Edit" />
+                            <TextBlock Text="{StaticResource Edit}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Enabled"
+                VerticalScrollBarVisibility="Auto"
+                VerticalScrollMode="Enabled"
+                ZoomMode="Disabled">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{StaticResource UsedScreens}" />
+                        <ItemsRepeater ItemsSource="{Binding Workspace.LayoutDesign.Previews, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Horizontal" Spacing="16" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="layoutDesign:WorkspaceMonitorPreviewViewModel">
+                                    <Border
+                                        Width="360"
+                                        Height="250"
+                                        Padding="14"
+                                        Style="{StaticResource ScenaElevatedSurfaceStyle}"
+                                        Translation="0,0,8"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <Grid RowSpacing="10">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon FontSize="15" Glyph="&#xE7F4;" />
+                                                <TextBlock FontSize="16" FontWeight="SemiBold" Text="{x:Bind DisplayName}" />
+                                            </StackPanel>
+                                            <ContentControl
+                                                Grid.Row="1"
+                                                Style="{StaticResource ScenaInsetSurfaceStyle}">
+                                                <layoutEditor:WorkspaceMonitorPreview
+                                                    IsInteractive="False"
+                                                    Preview="{x:Bind}" />
+                                            </ContentControl>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <StackPanel
+                        Spacing="10"
+                        Visibility="{Binding Workspace.HasInterventions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE945;" />
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{StaticResource Interventions}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{StaticResource InterventionsDescription}" />
+                        </StackPanel>
+                        <ItemsRepeater ItemsSource="{Binding Workspace.Interventions, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Horizontal" Spacing="12" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="workspace:WorkspaceInterventionViewModel">
+                                    <Border
+                                        MinWidth="220"
+                                        Padding="14"
+                                        Style="{StaticResource ScenaElevatedSurfaceStyle}"
+                                        Translation="0,0,8"
+                                        Background="{ThemeResource ScenaGlassCardStrongBrush}"
+                                        BorderBrush="{ThemeResource ScenaGlassStrokeStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <Border Width="38" Height="38" Background="{ThemeResource ScenaAccentSoftBrush}" CornerRadius="4">
+                                                <Grid>
+                                                    <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE945;" />
+                                                    <Image Margin="6" Source="{Binding Icon}" Stretch="Uniform" />
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="{x:Bind Name}" />
+                                                <TextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="{x:Bind Shortcut}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <Border
+            Grid.Row="1"
+            Margin="24,6,24,18"
+            Padding="8"
+            HorizontalAlignment="Center"
+            Style="{StaticResource ScenaElevatedSurfaceStyle}"
+            Translation="0,0,8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Click="OnPaletteClick" CornerRadius="4">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <SymbolIcon Symbol="AllApps" />
+                        <TextBlock Text="{Binding Discovery.Summary, Mode=OneWay}" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{StaticResource ShortcutCtrlSpace}" />
+                    </StackPanel>
+                </Button>
+                <Button Click="OnEditWorkspaceClick" CornerRadius="4">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <SymbolIcon Symbol="Edit" />
+                        <TextBlock Text="{StaticResource AppsAndInterventions}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

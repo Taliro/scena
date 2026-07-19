@@ -1,0 +1,125 @@
+<UserControl
+    x:Class="Scena.Desktop.Settings.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid
+            Grid.RowSpan="3"
+            Background="{ThemeResource ScenaModalScrimBrush}"
+            Tapped="OnSettingsBackdropTapped"
+            Visibility="{Binding Settings.IsOpen, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <Border
+            Grid.RowSpan="3"
+            Width="620"
+            MaxHeight="650"
+            Padding="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Style="{StaticResource ScenaElevatedSurfaceStyle}"
+            Translation="0,0,8"
+            Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Visibility="{Binding Settings.IsOpen, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid RowSpacing="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="{StaticResource SettingsTitle}" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{StaticResource SettingsDescription}" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="1"
+                        AutomationProperties.Name="{StaticResource CloseSettingsAutomation}"
+                        Click="OnSettingsCloseClick"
+                        CornerRadius="4">
+                        <FontIcon Glyph="&#xE711;" />
+                    </Button>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Spacing="12">
+                    <Border
+                        Padding="16"
+                        Style="{StaticResource ScenaElevatedSurfaceStyle}"
+                        Translation="0,0,8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="3">
+                                <TextBlock FontWeight="SemiBold" Text="{StaticResource StartWithWindows}" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{StaticResource StartWithWindowsDescription}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch
+                                Grid.Column="1"
+                                IsOn="{Binding Settings.StartWithWindows, Mode=OneWay}"
+                                Toggled="OnStartWithWindowsToggled" />
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Padding="16"
+                        Style="{StaticResource ScenaElevatedSurfaceStyle}"
+                        Translation="0,0,8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBlock FontWeight="SemiBold" Text="{StaticResource TrayBehavior}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{StaticResource TrayBehaviorDescription}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        Padding="16"
+                        Style="{StaticResource ScenaElevatedSurfaceStyle}"
+                        Translation="0,0,8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBlock FontWeight="SemiBold" Text="{StaticResource InterventionsShortcuts}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{StaticResource InterventionsShortcutsDescription}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Button
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    Click="OnSettingsCloseClick"
+                    Content="{StaticResource Done}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

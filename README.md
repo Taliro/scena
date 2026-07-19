@@ -33,11 +33,19 @@ WinUI 3 ; les opérations Win32 à faible latence sont déléguées à un agent 
 - fermeture de la fenêtre principale vers la zone de notification ;
 - commandes natives `Ouvrir Scena` et `Quitter Scena` depuis la zone de
   notification ;
+- interface internationalisée en anglais, français et chinois simplifié,
+  sélectionnée automatiquement depuis la langue d’affichage de Windows ;
 - arrêt de tous les processus Rust possédés par l’instance lors de la sortie.
 
 `Quitter Scena` restaure d’abord les interventions masquées, puis termine
 l’interface et ses agents Rust. Les applications utilisateur lancées ou rangées
 par un workflow ne sont jamais tuées par Scena.
+
+## Langues
+
+Scena utilise le français pour les cultures `fr-*`, le chinois simplifié pour
+`zh-Hans`, `zh-CN`, `zh-SG` et `zh-MY`, et l’anglais dans tous les autres cas.
+Le choix suit la langue d’interface de Windows au démarrage de l’application.
 
 ## Pile technique
 
@@ -67,7 +75,7 @@ imposer à WinUI 3 des responsabilités qu’il n’expose pas nativement.
 ```powershell
 dotnet restore Scena.slnx --configfile NuGet.Config --runtime win-x64
 dotnet build Scena.slnx --configuration Debug --no-restore -p:Platform=x64
-src\Scena.Desktop\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\Scena.Desktop.exe
+src\Scena.Desktop\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\Scena.exe
 ```
 
 La compilation de `Scena.Desktop` compile également `Scena.Agent` avec Cargo et
@@ -89,7 +97,7 @@ Le résultat est écrit dans
 le compilateur Inno Setup n'est pas installé dans son dossier standard. Pour
 ne générer que le dossier publiable, ajoutez `-PublishOnly`.
 
-Une mise à jour ou une désinstallation arrête `Scena.Desktop.exe` et son agent
+Une mise à jour ou une désinstallation arrête `Scena.exe` et son agent
 avant de remplacer les fichiers. La désinstallation retire la valeur
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Scena` ainsi que les
 raccourcis Scena des dossiers Startup utilisateur et commun. Les workspaces de
@@ -144,7 +152,7 @@ et restaure le JSON utilisateur ainsi que la valeur de démarrage Windows. Il
 refuse de s’exécuter si une instance de Scena ou de son agent existe déjà.
 
 Un chemin explicite peut être fourni avec
-`-ExecutablePath <chemin-vers-Scena.Desktop.exe>`. L’option `-SkipTrayQuit` est
+`-ExecutablePath <chemin-vers-Scena.exe>`. L’option `-SkipTrayQuit` est
 réservée aux sessions distantes qui ne permettent pas d’automatiser le menu
 natif de la zone de notification.
 

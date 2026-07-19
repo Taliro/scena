@@ -4,6 +4,7 @@ using Scena.AgentControl.Client;
 using Scena.AgentControl.Session;
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Discovery.Monitors;
+using Scena.Desktop.Localization;
 
 namespace Scena.Desktop.Discovery;
 
@@ -14,8 +15,9 @@ public sealed class ObservedWindowsViewModel : ObservableObject, IObservedWindow
     private readonly IWindowActivator _windowActivator;
     private readonly IObservedWindowMapper _mapper;
     private readonly IMonitorPresentationMapper _monitorMapper;
+    private readonly ITextLocalizer _text;
     private readonly ObservableCollection<ObservedMonitorViewModel> _monitors = [];
-    private string _summary = "0 fenêtre";
+    private string _summary;
     private string? _errorMessage;
     private bool _connected;
 
@@ -24,13 +26,16 @@ public sealed class ObservedWindowsViewModel : ObservableObject, IObservedWindow
         IDesktopSnapshotReader snapshotReader,
         IWindowActivator windowActivator,
         IObservedWindowMapper mapper,
-        IMonitorPresentationMapper monitorMapper)
+        IMonitorPresentationMapper monitorMapper,
+        ITextLocalizer text)
     {
         _agentSession = agentSession;
         _snapshotReader = snapshotReader;
         _windowActivator = windowActivator;
         _mapper = mapper;
         _monitorMapper = monitorMapper;
+        _text = text;
+        _summary = text.Format("WindowCountFormat", 0);
         Monitors = new ReadOnlyObservableCollection<ObservedMonitorViewModel>(_monitors);
     }
 
@@ -69,7 +74,7 @@ public sealed class ObservedWindowsViewModel : ObservableObject, IObservedWindow
             {
                 Windows.Clear();
                 _monitors.Clear();
-                Summary = "Agent indisponible";
+                Summary = _text["AgentUnavailable"];
                 return;
             }
         }
@@ -83,7 +88,7 @@ public sealed class ObservedWindowsViewModel : ObservableObject, IObservedWindow
                     .Where(window => window.IsVisible)
                     .Select(window => _mapper.Map(window, ActivateAsync)));
             Replace(_monitors, _monitorMapper.Map(snapshot.Monitors));
-            Summary = $"{Windows.Count} fenêtre{(Windows.Count > 1 ? "s" : string.Empty)}";
+            Summary = _text.Format("WindowCountFormat", Windows.Count);
             ErrorMessage = null;
         }
         catch (AgentClientException error)
@@ -91,7 +96,7 @@ public sealed class ObservedWindowsViewModel : ObservableObject, IObservedWindow
             Windows.Clear();
             _monitors.Clear();
             _connected = false;
-            Summary = "Fenêtres indisponibles";
+            Summary = _text["WindowsUnavailable"];
             ErrorMessage = error.Message;
         }
     }

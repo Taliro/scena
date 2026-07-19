@@ -17,7 +17,7 @@ focus restoration.
 
 The harness is intentionally isolated:
 
-- it refuses to start when a `Scena.Desktop` or `scena-agent` process already
+- it refuses to start when a `Scena` or `scena-agent` process already
   exists and never terminates those pre-existing processes;
 - it backs up and restores `%LOCALAPPDATA%\Scena\workflows.json` byte-for-byte;
 - it backs up and restores the `Scena` value under

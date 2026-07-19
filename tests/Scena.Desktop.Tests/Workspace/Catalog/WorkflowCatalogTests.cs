@@ -1,5 +1,6 @@
 using Scena.Desktop.Workspace;
 using Scena.Desktop.Workspace.Catalog;
+using Scena.Desktop.Tests.Localization;
 using Scena.Workflows.Model;
 using Scena.Workflows.Naming;
 using Scena.Workflows.Repository;
@@ -13,7 +14,7 @@ public sealed class WorkflowCatalogTests
     {
         Workflow first = Workflow.Create(new WorkflowName("Alpha"));
         Workflow second = Workflow.Create(new WorkflowName("Beta"));
-        WorkflowCatalog catalog = new(new InMemoryWorkflowRepository([first, second]));
+        WorkflowCatalog catalog = new(new InMemoryWorkflowRepository([first, second]), TestTextLocalizer.Instance);
         await catalog.InitializeAsync();
 
         WorkflowTabViewModel target = catalog.Workflows.Single(tab => tab.Workflow.Id == second.Id);
@@ -29,7 +30,7 @@ public sealed class WorkflowCatalogTests
     {
         Workflow first = Workflow.Create(new WorkflowName("Alpha"));
         Workflow second = Workflow.Create(new WorkflowName("Beta"));
-        WorkflowCatalog catalog = new(new InMemoryWorkflowRepository([first, second]));
+        WorkflowCatalog catalog = new(new InMemoryWorkflowRepository([first, second]), TestTextLocalizer.Instance);
         await catalog.InitializeAsync();
         WorkflowTabViewModel active = Assert.Single(catalog.Workflows, tab => tab.IsActive);
 
@@ -43,7 +44,7 @@ public sealed class WorkflowCatalogTests
     {
         Workflow existing = Workflow.Create(new WorkflowName("Alpha"));
         InMemoryWorkflowRepository repository = new([existing]);
-        WorkflowCatalog catalog = new(repository);
+        WorkflowCatalog catalog = new(repository, TestTextLocalizer.Instance);
         await catalog.InitializeAsync();
 
         Workflow draft = catalog.CreateDraft();

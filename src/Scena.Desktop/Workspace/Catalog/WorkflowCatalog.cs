@@ -1,11 +1,14 @@
 using System.Collections.ObjectModel;
 using Scena.Workflows.Model;
+using Scena.Desktop.Localization;
 using Scena.Workflows.Naming;
 using Scena.Workflows.Repository;
 
 namespace Scena.Desktop.Workspace.Catalog;
 
-public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowCatalog
+public sealed class WorkflowCatalog(
+    IWorkflowRepository repository,
+    ITextLocalizer text) : IWorkflowCatalog
 {
     private WorkflowTabViewModel? _activeTab;
     private bool _initialized;
@@ -26,7 +29,7 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
         IReadOnlyList<Workflow> workflows = await repository.ListAsync(cancellationToken);
         if (workflows.Count == 0)
         {
-            Workflow initial = Workflow.Create(new WorkflowName("Mon workspace"));
+            Workflow initial = Workflow.Create(new WorkflowName(text["DefaultWorkspaceName"]));
             await repository.SaveAsync(initial, cancellationToken);
             workflows = [initial];
         }
@@ -43,7 +46,7 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
         ArgumentNullException.ThrowIfNull(workflow);
         if (Workflows.Any(tab => tab.Workflow.Id == workflow.Id))
         {
-            throw new InvalidOperationException("Ce workspace existe déjà dans le catalogue.");
+            throw new InvalidOperationException(text["WorkspaceAlreadyExists"]);
         }
 
         EnsureShortcutAvailable(workflow);
@@ -57,10 +60,10 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
     {
         ArgumentNullException.ThrowIfNull(workflow);
         WorkflowTabViewModel activeTab = _activeTab
-            ?? throw new InvalidOperationException("Aucun workspace n'est actif.");
+            ?? throw new InvalidOperationException(text["NoActiveWorkspace"]);
         if (activeTab.Workflow.Id != workflow.Id)
         {
-            throw new InvalidOperationException("Le workspace édité ne correspond pas au workspace actif.");
+            throw new InvalidOperationException(text["EditedWorkspaceMismatch"]);
         }
 
         EnsureShortcutAvailable(workflow);
@@ -112,7 +115,7 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
                 tab.Workflow.Id != workflow.Id && tab.Workflow.Shortcut == workflow.Shortcut))
         {
             throw new InvalidOperationException(
-                $"Le raccourci « {workflow.Shortcut} » est déjà utilisé par un autre workspace.");
+                text.Format("WorkspaceShortcutConflictFormat", workflow.Shortcut));
         }
     }
 
@@ -123,7 +126,7 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
         ArgumentNullException.ThrowIfNull(tab);
         if (!Workflows.Contains(tab))
         {
-            throw new InvalidOperationException("Le workspace sélectionné n'appartient pas au catalogue.");
+            throw new InvalidOperationException(text["WorkspaceNotInCatalog"]);
         }
 
         _activeTab = tab;
@@ -146,7 +149,7 @@ public sealed class WorkflowCatalog(IWorkflowRepository repository) : IWorkflowC
         string candidate;
         do
         {
-            candidate = $"Nouvel espace {suffix++}";
+            candidate = text.Format("NewSpaceNameFormat", suffix++);
         }
         while (Workflows.Any(workflow =>
                    string.Equals(workflow.Name, candidate, StringComparison.OrdinalIgnoreCase)));

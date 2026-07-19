@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Interventions.Shortcuts;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Programs.Icons;
 using Scena.Desktop.Workspace.LayoutPresets;
 using Scena.Layouts.Presets;
@@ -24,9 +25,14 @@ public sealed class WorkflowRoleEditorViewModel : ObservableObject
     private string _shortcut;
     private string _windowClass;
     private string _titleContains;
+    private readonly ITextLocalizer _text;
 
-    public WorkflowRoleEditorViewModel(WorkflowRole role, IProgramIconProvider iconProvider)
+    public WorkflowRoleEditorViewModel(
+        WorkflowRole role,
+        IProgramIconProvider iconProvider,
+        ITextLocalizer text)
     {
+        _text = text;
         Id = role.Id;
         Program = role.Program;
         Icon = iconProvider.GetIcon(role.Program.ExecutablePath ?? role.Program.LaunchTarget);
@@ -144,7 +150,7 @@ public sealed class WorkflowRoleEditorViewModel : ObservableObject
     }
 
     public string ShortcutDisplay => string.IsNullOrWhiteSpace(Shortcut)
-        ? "Définir un raccourci"
+        ? _text["DefineShortcut"]
         : Shortcut;
 
     public string WindowClass

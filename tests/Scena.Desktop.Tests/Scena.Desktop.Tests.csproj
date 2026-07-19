@@ -31,6 +31,12 @@
              LinkBase="DesktopSource/WorkflowExecution" />
     <Compile Include="../../src/Scena.Desktop/Discovery/IObservedWindowSource.cs"
              Link="DesktopSource/Discovery/IObservedWindowSource.cs" />
+    <Compile Include="../../src/Scena.Desktop/Localization/ITextLocalizer.cs"
+             Link="DesktopSource/Localization/ITextLocalizer.cs" />
+    <Compile Include="../../src/Scena.Desktop/Localization/SupportedLanguageResolver.cs"
+             Link="DesktopSource/Localization/SupportedLanguageResolver.cs" />
+    <Compile Include="../../src/Scena.Desktop/Localization/ISupportedLanguageResolver.cs"
+             Link="DesktopSource/Localization/ISupportedLanguageResolver.cs" />
     <Compile Include="../../src/Scena.Desktop/Discovery/ObservedWindowViewModel.cs"
              Link="DesktopSource/Discovery/ObservedWindowViewModel.cs" />
     <Compile Include="../../src/Scena.Desktop/Discovery/Monitors/*.cs"

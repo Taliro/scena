@@ -1,9 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Scena.AgentControl.Launching;
 using Scena.Desktop.Bootstrap;
 using Scena.Desktop.Diagnostics;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.ShortcutRouting;
 using Scena.Desktop.Shell;
 using Scena.Desktop.Tray;
@@ -12,7 +14,7 @@ namespace Scena.Desktop;
 
 public partial class App : Application, IDisposable
 {
-    private readonly ServiceProvider _services;
+    private ServiceProvider? _services;
     private readonly CrashReporter _crashReporter = new();
     private MainWindow? _window;
     private ITrayLifecycle? _trayLifecycle;
@@ -25,25 +27,17 @@ public partial class App : Application, IDisposable
     {
         UnhandledException += OnUnhandledException;
         InitializeComponent();
-        try
-        {
-            _services = ScenaCompositionRoot.Build();
-        }
-        catch (Exception error)
-        {
-            _crashReporter.Report("Composition root", error);
-            throw;
-        }
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         try
         {
-            _window = _services.GetRequiredService<MainWindow>();
-            _trayLifecycle = _services.GetRequiredService<ITrayLifecycle>();
-            _agentProcessLauncher = _services.GetRequiredService<IAgentProcessLauncher>();
-            _globalShortcutCoordinator = _services.GetRequiredService<IGlobalShortcutCoordinator>();
+            ServiceProvider services = InitializeServices();
+            _window = services.GetRequiredService<MainWindow>();
+            _trayLifecycle = services.GetRequiredService<ITrayLifecycle>();
+            _agentProcessLauncher = services.GetRequiredService<IAgentProcessLauncher>();
+            _globalShortcutCoordinator = services.GetRequiredService<IGlobalShortcutCoordinator>();
             _trayLifecycle.QuitRequested += OnQuitRequested;
             _window.Closed += OnWindowClosed;
             _window.Activate();
@@ -69,7 +63,7 @@ public partial class App : Application, IDisposable
             _trayLifecycle.BeginShutdown();
         }
 
-        _services.Dispose();
+        _services?.Dispose();
         UnhandledException -= OnUnhandledException;
         _disposed = true;
         GC.SuppressFinalize(this);
@@ -131,5 +125,18 @@ public partial class App : Application, IDisposable
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs args)
     {
         _crashReporter.Report("WinUI unhandled exception", args.Exception);
+    }
+
+    private ServiceProvider InitializeServices()
+    {
+        if (_services is not null)
+        {
+            return _services;
+        }
+
+        LanguageResourceLoader resourceLoader = new(new SupportedLanguageResolver());
+        resourceLoader.Load(Resources, CultureInfo.CurrentUICulture);
+        _services = ScenaCompositionRoot.Build(new ResourceTextLocalizer(Resources));
+        return _services;
     }
 }

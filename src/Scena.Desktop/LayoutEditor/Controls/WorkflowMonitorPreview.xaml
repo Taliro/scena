@@ -12,6 +12,6 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Opacity="0.58"
-            Text="Aucune application" />
+            Text="{StaticResource NoApplication}" />
     </Grid>
 </UserControl>

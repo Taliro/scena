@@ -1,8 +1,9 @@
 using Microsoft.Win32;
+using Scena.Desktop.Localization;
 
 namespace Scena.Desktop.Settings.Startup;
 
-public sealed class WindowsStartupRegistration : IStartupRegistration
+public sealed class WindowsStartupRegistration(ITextLocalizer text) : IStartupRegistration
 {
     private const string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "Scena";
@@ -23,7 +24,7 @@ public sealed class WindowsStartupRegistration : IStartupRegistration
         }
 
         string executable = Environment.ProcessPath
-            ?? throw new InvalidOperationException("Le chemin de Scena est introuvable.");
+            ?? throw new InvalidOperationException(text["ScenaPathUnavailable"]);
         key.SetValue(ValueName, $"\"{executable}\"");
     }
 }

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.UI.Xaml;
 using Scena.Desktop.Interventions.Coordination;
 using Scena.Desktop.Interventions.Hotkeys;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Status;
 using Scena.Desktop.Workspace;
 using Scena.Workflows.Interventions;
@@ -18,6 +19,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
     private readonly IInterventionCoordinator _interventions;
     private readonly WorkflowWorkspaceViewModel _workspace;
     private readonly ShellStatusViewModel _status;
+    private readonly ITextLocalizer _text;
     private readonly Dictionary<KeyboardShortcut, Func<Task>> _actions = [];
     private bool _attached;
     private bool _suspended;
@@ -28,12 +30,14 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
         IGlobalHotkeyRegistry registry,
         IInterventionCoordinator interventions,
         WorkflowWorkspaceViewModel workspace,
-        ShellStatusViewModel status)
+        ShellStatusViewModel status,
+        ITextLocalizer text)
     {
         _registry = registry;
         _interventions = interventions;
         _workspace = workspace;
         _status = status;
+        _text = text;
         _workspace.ActiveWorkflowChanged += OnActiveWorkspaceChanged;
         _registry.HotkeyFired += OnHotkeyFired;
     }
@@ -159,7 +163,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
     {
         if (!_actions.TryAdd(shortcut, action))
         {
-            throw new InvalidOperationException($"Le raccourci « {shortcut} » est déjà utilisé dans Scena.");
+            throw new InvalidOperationException(_text.Format("ShortcutConflictFormat", shortcut));
         }
     }
 

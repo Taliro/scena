@@ -6,6 +6,7 @@ using Windows.ApplicationModel.DataTransfer;
 using Scena.Desktop.Discovery;
 using Scena.Desktop.LayoutEditor.Controls;
 using Scena.Desktop.LayoutEditor.Events;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Programs.Selection;
 using Scena.Desktop.Shell.Shortcuts;
 using Scena.Desktop.Shell.ShortcutRouting;
@@ -28,6 +29,7 @@ public sealed partial class MainWindow : Window
     private readonly IWorkspaceSwitcher _workspaceSwitcher;
     private readonly ISplitResizeStrategy _splitResizeStrategy;
     private readonly IWorkflowDragDropService _workflowDragDropService;
+    private readonly ITextLocalizer _text;
 
     public MainWindow(
         SceneShellViewModel viewModel,
@@ -38,7 +40,8 @@ public sealed partial class MainWindow : Window
         IGlobalShortcutCoordinator globalShortcuts,
         IWorkspaceSwitcher workspaceSwitcher,
         ISplitResizeStrategy splitResizeStrategy,
-        IWorkflowDragDropService workflowDragDropService)
+        IWorkflowDragDropService workflowDragDropService,
+        ITextLocalizer text)
     {
         ViewModel = viewModel;
         _shortcutMatcher = shortcutMatcher;
@@ -48,6 +51,7 @@ public sealed partial class MainWindow : Window
         _workspaceSwitcher = workspaceSwitcher;
         _splitResizeStrategy = splitResizeStrategy;
         _workflowDragDropService = workflowDragDropService;
+        _text = text;
         InitializeComponent();
         Root.DataContext = ViewModel;
         windowConfigurator.Configure(this, TitleBarDragRegion);
@@ -359,7 +363,7 @@ public sealed partial class MainWindow : Window
         if (_workflowDragDropService.CanDrop(args.DataView))
         {
             args.AcceptedOperation = args.DataView.RequestedOperation;
-        args.DragUIOverride.Caption = "Ajouter ou déplacer dans le workspace";
+        args.DragUIOverride.Caption = _text["DragWorkspaceCaption"];
             args.Handled = true;
         }
     }

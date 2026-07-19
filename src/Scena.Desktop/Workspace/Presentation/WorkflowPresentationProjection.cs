@@ -1,16 +1,19 @@
 using System.Collections.ObjectModel;
 using Scena.Desktop.Programs.Icons;
+using Scena.Desktop.Localization;
 using Scena.Workflows.Model;
 
 namespace Scena.Desktop.Workspace.Presentation;
 
-public sealed class WorkflowPresentationProjection(IProgramIconProvider iconProvider) : IWorkflowPresentationProjection
+public sealed class WorkflowPresentationProjection(
+    IProgramIconProvider iconProvider,
+    ITextLocalizer text) : IWorkflowPresentationProjection
 {
     public Workflow? ActiveWorkflow { get; private set; }
 
     public string ActiveWorkflowName { get; private set; } = "Scena";
 
-    public string Summary { get; private set; } = "Initialisation…";
+    public string Summary { get; private set; } = text["Initializing"];
 
     public ObservableCollection<WorkflowInterventionViewModel> Interventions { get; } = [];
 
@@ -35,10 +38,12 @@ public sealed class WorkflowPresentationProjection(IProgramIconProvider iconProv
             .Count();
 
         Summary = workflow.Roles.Count == 0
-            ? "Workspace vide · ajoutez une application"
-            : $"{monitorCount} écran{(monitorCount > 1 ? "s" : string.Empty)} · " +
-              $"{persistentRoles.Length} application{(persistentRoles.Length > 1 ? "s" : string.Empty)} · " +
-              $"{Interventions.Count} intervention{(Interventions.Count > 1 ? "s" : string.Empty)}";
+            ? text["EmptyWorkspace"]
+            : text.Format(
+                "WorkspaceSummaryFormat",
+                monitorCount,
+                persistentRoles.Length,
+                Interventions.Count);
     }
 
     private void ReplaceInterventions(IEnumerable<WorkflowInterventionViewModel> interventions)

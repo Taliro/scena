@@ -796,12 +796,12 @@ function Resolve-ScenaExecutable {
     }
 
     $bin = Join-Path $script:ProjectRoot 'src\Scena.Desktop\bin'
-    $candidate = Get-ChildItem -LiteralPath $bin -Filter 'Scena.Desktop.exe' -File -Recurse -ErrorAction SilentlyContinue |
+    $candidate = Get-ChildItem -LiteralPath $bin -Filter 'Scena.exe' -File -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -match '[\\/]Debug[\\/]' } |
         Sort-Object LastWriteTimeUtc -Descending |
         Select-Object -First 1
     if ($null -eq $candidate) {
-        throw "Scena.Desktop.exe was not found under '$bin'. Build the Debug desktop project first."
+        throw "Scena.exe was not found under '$bin'. Build the Debug desktop project first."
     }
 
     return $candidate.FullName
@@ -809,7 +809,7 @@ function Resolve-ScenaExecutable {
 
 function Get-ScenaProcesses {
     return @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-        $_.ProcessName -in @('Scena.Desktop', 'scena-agent')
+        $_.ProcessName -in @('Scena', 'scena-agent')
     })
 }
 
@@ -847,7 +847,7 @@ function Stop-TestProcesses {
     if ($null -ne $script:DesktopProcess) {
         try {
             $script:DesktopProcess.Refresh()
-            if (-not $script:DesktopProcess.HasExited -and $script:DesktopProcess.ProcessName -eq 'Scena.Desktop') {
+            if (-not $script:DesktopProcess.HasExited -and $script:DesktopProcess.ProcessName -eq 'Scena') {
                 Stop-Process -Id $script:DesktopProcess.Id -Force -ErrorAction SilentlyContinue
                 $script:DesktopProcess.WaitForExit(5000) | Out-Null
             }
@@ -961,7 +961,7 @@ try {
     Assert-Scena ([Environment]::UserInteractive) 'The test is running in an interactive Windows session'
     $existing = @(Get-ScenaProcesses)
     $blockingProcesses = @($existing | Where-Object {
-        $_.ProcessName -eq 'Scena.Desktop' -or -not $AllowExistingAgent
+        $_.ProcessName -eq 'Scena' -or -not $AllowExistingAgent
     })
     if ($blockingProcesses.Count -gt 0) {
         $details = ($blockingProcesses | ForEach-Object { "$($_.ProcessName)#$($_.Id)" }) -join ', '

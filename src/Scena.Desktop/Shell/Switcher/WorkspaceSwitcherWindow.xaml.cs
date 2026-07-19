@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Scena.Desktop.Palette;
+using Scena.Desktop.Localization;
 using Windows.Graphics;
 using Windows.System;
 
@@ -14,12 +15,14 @@ public sealed partial class WorkspaceSwitcherWindow : Window, IWorkspaceSwitcher
     private const int WindowWidth = 620;
     private const int WindowHeight = 430;
     private readonly CommandPaletteViewModel _palette;
+    private readonly ITextLocalizer _text;
     private bool _visible;
     private bool _disposed;
 
-    public WorkspaceSwitcherWindow(CommandPaletteViewModel palette)
+    public WorkspaceSwitcherWindow(CommandPaletteViewModel palette, ITextLocalizer text)
     {
         _palette = palette;
+        _text = text;
         InitializeComponent();
         Root.DataContext = palette;
         ConfigureWindow();
@@ -64,7 +67,7 @@ public sealed partial class WorkspaceSwitcherWindow : Window, IWorkspaceSwitcher
 
     private void ConfigureWindow()
     {
-        Title = "Scena — Sélecteur";
+        Title = _text["SwitcherWindowTitle"];
         AppWindow.Resize(new SizeInt32(WindowWidth, WindowHeight));
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {

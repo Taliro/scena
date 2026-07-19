@@ -1,5 +1,6 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Discovery.Monitors;
+using Scena.Desktop.Tests.Localization;
 
 namespace Scena.Desktop.Tests.Discovery.Monitors;
 
@@ -14,7 +15,7 @@ public sealed class MonitorPresentationMapperTests
             Monitor("primary-id", @"\.\DISPLAY1", 0, isPrimary: true),
         ];
 
-        IReadOnlyList<ObservedMonitorViewModel> monitors = new MonitorPresentationMapper().Map(snapshots);
+        IReadOnlyList<ObservedMonitorViewModel> monitors = new MonitorPresentationMapper(TestTextLocalizer.Instance).Map(snapshots);
 
         Assert.Equal(2, monitors.Count);
         Assert.Equal("primary-id", monitors[0].Id);

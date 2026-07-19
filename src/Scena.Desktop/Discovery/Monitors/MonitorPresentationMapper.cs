@@ -1,8 +1,9 @@
 using Scena.AgentControl.Snapshots;
+using Scena.Desktop.Localization;
 
 namespace Scena.Desktop.Discovery.Monitors;
 
-public sealed class MonitorPresentationMapper : IMonitorPresentationMapper
+public sealed class MonitorPresentationMapper(ITextLocalizer text) : IMonitorPresentationMapper
 {
     public IReadOnlyList<ObservedMonitorViewModel> Map(IEnumerable<MonitorSnapshot> monitors)
     {
@@ -21,11 +22,11 @@ public sealed class MonitorPresentationMapper : IMonitorPresentationMapper
             .ToArray();
     }
 
-    private static string CreateDisplayName(MonitorSnapshot monitor, int index)
+    private string CreateDisplayName(MonitorSnapshot monitor, int index)
     {
         string device = monitor.DeviceName.Replace(@"\.\", string.Empty, StringComparison.Ordinal);
         return monitor.IsPrimary
-            ? $"Écran principal · {device}"
-            : $"Écran {index + 1} · {device}";
+            ? text.Format("PrimaryMonitorFormat", device)
+            : text.Format("MonitorFormat", index + 1, device);
     }
 }

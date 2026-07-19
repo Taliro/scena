@@ -1,5 +1,6 @@
 using Scena.Desktop.Workspace.Editing;
 using Scena.Desktop.Workspace.LayoutDesign;
+using Scena.Desktop.Localization;
 using Scena.Workflows.Model;
 using Scena.Workflows.Naming;
 
@@ -13,11 +14,12 @@ public sealed class WorkflowEditorSession : IWorkflowEditorSession
 
     public WorkflowEditorSession(
         IWorkflowEditorFactory editorFactory,
-        IWorkflowLayoutDesignFactory layoutDesignFactory)
+        IWorkflowLayoutDesignFactory layoutDesignFactory,
+        ITextLocalizer text)
     {
         _editorFactory = editorFactory;
         _layoutDesignFactory = layoutDesignFactory;
-        Editor = editorFactory.Create(Workflow.Create(new WorkflowName("Nouveau workspace")));
+        Editor = editorFactory.Create(Workflow.Create(new WorkflowName(text["NewWorkspaceName"])));
         LayoutDesign = layoutDesignFactory.Create(Editor);
     }
 

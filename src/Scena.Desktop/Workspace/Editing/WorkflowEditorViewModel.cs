@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Discovery;
 using Scena.Desktop.Interventions.Shortcuts;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Programs.Icons;
 using Scena.Desktop.Workspace.LayoutPresets;
 using Scena.Layouts.Presets;
@@ -18,23 +19,26 @@ public sealed class WorkflowEditorViewModel : ObservableObject
 {
     private readonly IKeyboardShortcutParser _shortcutParser;
     private readonly IProgramIconProvider _iconProvider;
+    private readonly ITextLocalizer _text;
     private string _name;
     private string _shortcut;
 
     public WorkflowEditorViewModel(
         Workflow workflow,
         IKeyboardShortcutParser shortcutParser,
-        IProgramIconProvider iconProvider)
+        IProgramIconProvider iconProvider,
+        ITextLocalizer text)
     {
         ArgumentNullException.ThrowIfNull(workflow);
         _shortcutParser = shortcutParser;
         _iconProvider = iconProvider;
+        _text = text;
         Id = workflow.Id;
         _name = workflow.Name.Value;
         _shortcut = workflow.Shortcut?.ToString() ?? string.Empty;
         foreach (WorkflowRole role in workflow.Roles.OrderBy(role => role.Placement.Order))
         {
-            Roles.Add(new WorkflowRoleEditorViewModel(role, iconProvider));
+            Roles.Add(new WorkflowRoleEditorViewModel(role, iconProvider, text));
         }
     }
 
@@ -61,7 +65,7 @@ public sealed class WorkflowEditorViewModel : ObservableObject
     }
 
     public string ShortcutDisplay => string.IsNullOrWhiteSpace(Shortcut)
-        ? "Définir un raccourci"
+        ? _text["DefineShortcut"]
         : Shortcut;
 
     public WorkflowRoleEditorViewModel AddObservedWindow(ObservedWindowViewModel window) =>
@@ -77,7 +81,7 @@ public sealed class WorkflowEditorViewModel : ObservableObject
             : window.ProcessName;
         if (string.IsNullOrWhiteSpace(launchTarget))
         {
-            throw new InvalidOperationException("Cette fenêtre ne fournit pas de cible de lancement exploitable.");
+            throw new InvalidOperationException(_text["LaunchTargetUnavailable"]);
         }
 
         string displayName = !string.IsNullOrWhiteSpace(window.ProcessName)
@@ -200,14 +204,14 @@ public sealed class WorkflowEditorViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
-            throw new InvalidOperationException("Donnez un nom au workspace avant de l’enregistrer.");
+            throw new InvalidOperationException(_text["WorkspaceNameRequired"]);
         }
 
         WorkflowRoleEditorViewModel? unnamedRole = Roles.FirstOrDefault(role =>
             string.IsNullOrWhiteSpace(role.DisplayName));
         if (unnamedRole is not null)
         {
-            throw new InvalidOperationException("Chaque application du workspace doit avoir un nom.");
+            throw new InvalidOperationException(_text["ApplicationNameRequired"]);
         }
 
         WorkflowRoleEditorViewModel? interventionWithoutShortcut = Roles.FirstOrDefault(role =>
@@ -215,7 +219,7 @@ public sealed class WorkflowEditorViewModel : ObservableObject
         if (interventionWithoutShortcut is not null)
         {
             throw new InvalidOperationException(
-                $"Choisissez un raccourci pour l’intervention « {interventionWithoutShortcut.DisplayName} ».");
+                _text.Format("InterventionShortcutRequiredFormat", interventionWithoutShortcut.DisplayName));
         }
     }
 
@@ -232,7 +236,7 @@ public sealed class WorkflowEditorViewModel : ObservableObject
             new WorkflowRoleName(program.DisplayName),
             program,
             placement);
-        WorkflowRoleEditorViewModel editor = new(role, _iconProvider);
+        WorkflowRoleEditorViewModel editor = new(role, _iconProvider, _text);
         Roles.Add(editor);
         return editor;
     }

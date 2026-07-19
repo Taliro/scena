@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Discovery;
 using Scena.Desktop.Interventions.Coordination;
+using Scena.Desktop.Localization;
+using Scena.Desktop.Shell.Windowing;
 using Scena.Desktop.Workspace;
 using Scena.Workflows.Model;
 
@@ -12,6 +14,8 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
     private readonly IObservedWindowSource _windowSource;
     private readonly WorkflowWorkspaceViewModel _workspace;
     private readonly IInterventionCoordinator _interventionCoordinator;
+    private readonly IWindowCursorPositioner _cursorPositioner;
+    private readonly ITextLocalizer _text;
     private string _query = string.Empty;
     private bool _isOpen;
     private PaletteItemViewModel? _selectedResult;
@@ -20,11 +24,15 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
     public CommandPaletteViewModel(
         IObservedWindowSource windowSource,
         WorkflowWorkspaceViewModel workspace,
-        IInterventionCoordinator interventionCoordinator)
+        IInterventionCoordinator interventionCoordinator,
+        IWindowCursorPositioner cursorPositioner,
+        ITextLocalizer text)
     {
         _windowSource = windowSource;
         _workspace = workspace;
         _interventionCoordinator = interventionCoordinator;
+        _cursorPositioner = cursorPositioner;
+        _text = text;
         _windowSource.WindowActivated += OnWindowActivated;
         _workspace.ActiveWorkflowChanged += OnActiveWorkflowChanged;
     }
@@ -174,7 +182,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         {
             yield return new PaletteItemViewModel(
                 intervention.Name,
-                "Intervention ponctuelle",
+                _text["PaletteIntervention"],
                 intervention.Shortcut,
                 () => ExecuteAndCloseAsync(() => _interventionCoordinator.ToggleAsync(intervention.Role)),
                 intervention.Icon);
@@ -184,7 +192,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         {
             yield return new PaletteItemViewModel(
                 workflow.Name,
-                "Workspace",
+                _text["PaletteWorkspace"],
                 string.Empty,
                 () => ExecuteAndCloseAsync(() => workflow.SelectCommand.ExecuteAsync(null)));
         }
@@ -195,9 +203,15 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
                 window.Title,
                 window.Subtitle,
                 string.Empty,
-                () => ExecuteAndCloseAsync(() => window.ActivateCommand.ExecuteAsync(null)),
+                () => ExecuteAndCloseAsync(() => ActivateWindowAsync(window)),
                 window.Icon);
         }
+    }
+
+    private async Task ActivateWindowAsync(ObservedWindowViewModel window)
+    {
+        await window.ActivateCommand.ExecuteAsync(null);
+        _cursorPositioner.MoveToCenter(window.Handle);
     }
 
     private async Task ExecuteAndCloseAsync(Func<Task> action)

@@ -39,11 +39,11 @@
                     </Grid.ColumnDefinitions>
                     <branding:ScenaMark Width="28" Height="28" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                        <TextBlock FontSize="17" FontWeight="SemiBold" Text="Accès rapide" />
+                        <TextBlock FontSize="17" FontWeight="SemiBold" Text="{StaticResource QuickAccessTitle}" />
                         <TextBlock
                             FontSize="12"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Workspaces, applications et interventions" />
+                            Text="{StaticResource QuickAccessSubtitle}" />
                     </StackPanel>
                     <Border
                         Grid.Column="2"
@@ -56,7 +56,7 @@
                         <TextBlock
                             FontSize="12"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Ctrl + Espace" />
+                            Text="{StaticResource ShortcutCtrlSpace}" />
                     </Border>
                 </Grid>
 
@@ -77,7 +77,7 @@
                             FocusVisualMargin="-2"
                             FocusVisualPrimaryThickness="1"
                             FocusVisualSecondaryThickness="0"
-                            PlaceholderText="Rechercher un workspace ou une fenêtre…"
+                            PlaceholderText="{StaticResource SearchWorkspacePlaceholder}"
                             TextAlignment="Left"
                             VerticalAlignment="Center"
                             VerticalContentAlignment="Center"
@@ -105,7 +105,7 @@
                     Margin="4,0"
                     FontSize="12"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Text="RÉSULTATS" />
+                    Text="{StaticResource ResultsLabel}" />
 
                 <ListView
                     x:Name="ResultsList"
@@ -257,13 +257,13 @@
 
                 <Grid Grid.Row="4" Margin="4,0">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="↑ ↓  Naviguer" />
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Entrée  Ouvrir" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource NavigateHint}" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource OpenHint}" />
                     </StackPanel>
                     <TextBlock
                         HorizontalAlignment="Right"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="Échap  Fermer" />
+                        Text="{StaticResource CloseHint}" />
                 </Grid>
 
                 <InfoBar
@@ -272,7 +272,7 @@
                     IsOpen="{Binding HasError}"
                     Message="{Binding ErrorMessage}"
                     Severity="Error"
-                    Title="Action impossible" />
+                    Title="{StaticResource ActionImpossibleTitle}" />
             </Grid>
         </Border>
     </Grid>

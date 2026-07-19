@@ -75,7 +75,7 @@
                     Width="32"
                     Height="32"
                     Padding="0"
-                    AutomationProperties.Name="Créer un workspace"
+                    AutomationProperties.Name="{StaticResource CreateWorkspaceAutomation}"
                     Click="OnCreateWorkflowClick"
                     CornerRadius="4"
                     Style="{StaticResource AccentButtonStyle}">
@@ -88,17 +88,17 @@
                     Width="36"
                     Height="36"
                     Padding="0"
-                    AutomationProperties.Name="Ouvrir la palette"
+                    AutomationProperties.Name="{StaticResource OpenPaletteAutomation}"
                     Click="OnPaletteClick"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="Rechercher — Ctrl + Espace">
+                    ToolTipService.ToolTip="{StaticResource SearchTooltip}">
                     <SymbolIcon Symbol="Find" />
                 </Button>
                 <Button
                     Width="36"
                     Height="36"
                     Padding="0"
-                    AutomationProperties.Name="Paramètres"
+                    AutomationProperties.Name="{StaticResource SettingsAutomation}"
                     Click="OnSettingsClick"
                     CornerRadius="4">
                     <SymbolIcon Symbol="Setting" />
@@ -136,23 +136,23 @@
                     Spacing="8">
                     <Button
                         Padding="12,6"
-                        AutomationProperties.Name="Appliquer le workspace"
+                        AutomationProperties.Name="{StaticResource ApplyWorkspaceAutomation}"
                         Click="OnApplyWorkflowClick"
                         CornerRadius="4"
                         Style="{StaticResource AccentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <SymbolIcon Symbol="Play" />
-                            <TextBlock Text="Appliquer" />
+                            <TextBlock Text="{StaticResource Apply}" />
                         </StackPanel>
                     </Button>
                     <Button
                         Padding="12,6"
-                        AutomationProperties.Name="Modifier le workspace"
+                        AutomationProperties.Name="{StaticResource EditWorkspaceAutomation}"
                         Click="OnEditWorkflowClick"
                         CornerRadius="4">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <SymbolIcon Symbol="Edit" />
-                            <TextBlock Text="Modifier" />
+                            <TextBlock Text="{StaticResource Edit}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -167,7 +167,7 @@
                 ZoomMode="Disabled">
                 <StackPanel Spacing="20">
                     <StackPanel Spacing="10">
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="Écrans utilisés" />
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{StaticResource UsedScreens}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Workspace.LayoutDesign.Previews, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Horizontal" Spacing="16" />
@@ -212,11 +212,11 @@
                         Visibility="{Binding Workspace.HasInterventions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE945;" />
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Interventions ponctuelles" />
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{StaticResource Interventions}" />
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="Hors disposition · ouvertes uniquement par raccourci" />
+                                Text="{StaticResource InterventionsDescription}" />
                         </StackPanel>
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Workspace.Interventions, Mode=OneWay}">
                             <ItemsRepeater.Layout>
@@ -263,7 +263,7 @@
             IsOpen="{x:Bind ViewModel.Status.HasError, Mode=OneWay}"
             Message="{x:Bind ViewModel.Status.Message, Mode=OneWay}"
             Severity="Error"
-            Title="Scena n’a pas pu terminer cette action" />
+            Title="{StaticResource ActionFailedTitle}" />
 
         <Border
             Grid.Row="2"
@@ -283,13 +283,13 @@
                         <TextBlock Text="{x:Bind ViewModel.Discovery.Summary, Mode=OneWay}" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Ctrl + Espace" />
+                            Text="{StaticResource ShortcutCtrlSpace}" />
                     </StackPanel>
                 </Button>
                 <Button Click="OnEditWorkflowClick" CornerRadius="4">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                         <SymbolIcon Symbol="Edit" />
-                        <TextBlock Text="Applications et interventions" />
+                        <TextBlock Text="{StaticResource AppsAndInterventions}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -328,14 +328,14 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="Paramètres" />
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="{StaticResource SettingsTitle}" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Comportement de Scena et de ses espaces de travail" />
+                            Text="{StaticResource SettingsDescription}" />
                     </StackPanel>
                     <Button
                         Grid.Column="1"
-                        AutomationProperties.Name="Fermer les paramètres"
+                        AutomationProperties.Name="{StaticResource CloseSettingsAutomation}"
                         Click="OnSettingsCloseClick"
                         CornerRadius="4">
                         <FontIcon Glyph="&#xE711;" />
@@ -357,10 +357,10 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="3">
-                                <TextBlock FontWeight="SemiBold" Text="Démarrer avec Windows" />
+                                <TextBlock FontWeight="SemiBold" Text="{StaticResource StartWithWindows}" />
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="Prépare les espaces de travail et raccourcis dès l’ouverture de session."
+                                    Text="{StaticResource StartWithWindowsDescription}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch
@@ -379,10 +379,10 @@
                         BorderThickness="1"
                         CornerRadius="4">
                         <StackPanel Spacing="4">
-                            <TextBlock FontWeight="SemiBold" Text="Fermeture vers la zone de notification" />
+                            <TextBlock FontWeight="SemiBold" Text="{StaticResource TrayBehavior}" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="Le bouton fermer masque Scena. Utilisez Quitter depuis son icône pour arrêter aussi ses processus."
+                                Text="{StaticResource TrayBehaviorDescription}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -396,10 +396,10 @@
                         BorderThickness="1"
                         CornerRadius="4">
                         <StackPanel Spacing="4">
-                            <TextBlock FontWeight="SemiBold" Text="Interventions et raccourcis" />
+                            <TextBlock FontWeight="SemiBold" Text="{StaticResource InterventionsShortcuts}" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="Ils se définissent par workspace : aucune application, y compris Teams, n’est imposée."
+                                Text="{StaticResource InterventionsShortcutsDescription}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -409,7 +409,7 @@
                     Grid.Row="2"
                     HorizontalAlignment="Right"
                     Click="OnSettingsCloseClick"
-                    Content="Terminé"
+                    Content="{StaticResource Done}"
                     Style="{StaticResource AccentButtonStyle}" />
             </Grid>
         </Border>
@@ -431,12 +431,12 @@
                 Margin="24,82,24,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
-                AutomationProperties.Name="Erreur d’enregistrement du workspace"
+                AutomationProperties.Name="{StaticResource SaveErrorAutomation}"
                 Canvas.ZIndex="1000"
                 IsOpen="{x:Bind ViewModel.Status.HasError, Mode=OneWay}"
                 Message="{x:Bind ViewModel.Status.Message, Mode=OneWay}"
                 Severity="Error"
-                Title="Impossible d’enregistrer le workspace" />
+                Title="{StaticResource SaveErrorTitle}" />
 
             <Border
                 Margin="16,8,160,8"
@@ -452,20 +452,20 @@
                 </Grid.ColumnDefinitions>
                 <branding:ScenaMark Width="40" Height="40" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="WORKSPACE" />
+                    <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource WorkspaceLabel}" />
                     <TextBox
                         Width="420"
                         HorizontalAlignment="Left"
                         FontSize="20"
                         FontWeight="SemiBold"
-                        PlaceholderText="Nom du workspace"
+                        PlaceholderText="{StaticResource WorkspaceNamePlaceholder}"
                         Text="{Binding Workspace.Editor.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <Button
                     Grid.Column="2"
                     Padding="14,9"
                     VerticalAlignment="Center"
-                    AutomationProperties.Name="Définir le raccourci du workspace"
+                    AutomationProperties.Name="{StaticResource WorkspaceShortcutAutomation}"
                     Click="OnWorkspaceShortcutClick"
                     CornerRadius="4">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -494,21 +494,21 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="24" FontWeight="SemiBold" Text="Écrans et applications" />
+                            <TextBlock FontSize="24" FontWeight="SemiBold" Text="{StaticResource ScreensAndApps}" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="Sélectionnez une application dans un écran pour modifier ses propriétés." />
+                                Text="{StaticResource ScreensAndAppsDescription}" />
                         </StackPanel>
                         <Button
                             Grid.Column="1"
                             Padding="16,9"
-                            AutomationProperties.Name="Ajouter une application"
+                            AutomationProperties.Name="{StaticResource AddApplicationAutomation}"
                             Click="OnOpenApplicationPickerClick"
                             CornerRadius="4"
                             Style="{StaticResource AccentButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <SymbolIcon Symbol="Add" />
-                                <TextBlock Text="Ajouter une application" />
+                                <TextBlock Text="{StaticResource AddApplication}" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -572,11 +572,11 @@
                         <StackPanel Spacing="10">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE945;" />
-                                <TextBlock FontSize="17" FontWeight="SemiBold" Text="Interventions ponctuelles" />
+                                <TextBlock FontSize="17" FontWeight="SemiBold" Text="{StaticResource Interventions}" />
                                 <TextBlock
                                     VerticalAlignment="Center"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="Ne prennent aucune place dans la disposition" />
+                                    Text="{StaticResource InterventionsNoSpaceDescription}" />
                             </StackPanel>
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Workspace.LayoutDesign.Interventions, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
@@ -628,10 +628,10 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <StackPanel Spacing="3">
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Propriétés" />
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{StaticResource PropertiesTitle}" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="Sélectionnez une application dans l’aperçu."
+                                Text="{StaticResource SelectApplicationPreview}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                         <ScrollViewer
@@ -642,7 +642,7 @@
                                 DataContext="{Binding EditorInteraction.SelectedRole}"
                                 Spacing="14">
                                 <TextBox
-                                    Header="Nom"
+                                    Header="{StaticResource NameHeader}"
                                     Text="{Binding DisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <Border
                                     Padding="12"
@@ -656,11 +656,11 @@
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="7">
                                             <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE945;" />
-                                            <TextBlock FontWeight="SemiBold" Text="Intervention ponctuelle" />
+                                            <TextBlock FontWeight="SemiBold" Text="{StaticResource Intervention}" />
                                         </StackPanel>
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Text="Cette application reste hors des écrans et apparaît uniquement avec son raccourci."
+                                            Text="{StaticResource InterventionDescription}"
                                             TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
@@ -669,23 +669,23 @@
                                     Spacing="10"
                                     Visibility="{Binding IsIntervention, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                                     <ComboBox
-                                        Header="Écran"
+                                        Header="{StaticResource ScreenHeader}"
                                         HorizontalAlignment="Stretch"
                                         DisplayMemberPath="DisplayName"
                                         ItemsSource="{x:Bind ViewModel.Discovery.Monitors, Mode=OneWay}"
                                         SelectedValue="{Binding Monitor, Mode=TwoWay}"
                                         SelectedValuePath="Id" />
 
-                                    <TextBlock FontWeight="SemiBold" Text="Organisation de l’écran" />
+                                    <TextBlock FontWeight="SemiBold" Text="{StaticResource ScreenOrganization}" />
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="Choisissez le schéma qui correspond au résultat attendu."
+                                        Text="{StaticResource ScreenOrganizationDescription}"
                                         TextWrapping="Wrap" />
                                     <Grid ColumnSpacing="8" RowSpacing="8">
                                         <Grid.RowDefinitions><RowDefinition Height="94" /><RowDefinition Height="94" /><RowDefinition Height="94" /></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
-                                        <Button Tag="Columns" Click="OnPlacementPresetClick" AutomationProperties.Name="Colonnes côte à côte" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Tag="Columns" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource ColumnsAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" ColumnSpacing="3">
                                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
@@ -693,11 +693,11 @@
                                                     <Border Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.Column="2" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Colonnes" />
+                                                <TextBlock Text="{StaticResource Columns}" />
                                             </StackPanel>
                                         </Button>
 
-                                        <Button Grid.Column="1" Tag="Rows" Click="OnPlacementPresetClick" AutomationProperties.Name="Lignes empilées" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Grid.Column="1" Tag="Rows" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource RowsAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" RowSpacing="3">
                                                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
@@ -705,11 +705,11 @@
                                                     <Border Grid.Row="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.Row="2" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Lignes" />
+                                                <TextBlock Text="{StaticResource Rows}" />
                                             </StackPanel>
                                         </Button>
 
-                                        <Button Grid.Row="1" Tag="Grid" Click="OnPlacementPresetClick" AutomationProperties.Name="Grille en quatre" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Grid.Row="1" Tag="Grid" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource GridAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" ColumnSpacing="3" RowSpacing="3">
                                                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
@@ -719,11 +719,11 @@
                                                     <Border Grid.Row="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Grille" />
+                                                <TextBlock Text="{StaticResource Grid}" />
                                             </StackPanel>
                                         </Button>
 
-                                        <Button Grid.Row="1" Grid.Column="1" Tag="MainLeft" Click="OnPlacementPresetClick" AutomationProperties.Name="Application principale à gauche" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Grid.Row="1" Grid.Column="1" Tag="MainLeft" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource MainLeftAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" ColumnSpacing="3" RowSpacing="3">
                                                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
@@ -732,11 +732,11 @@
                                                     <Border Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Principal à gauche" />
+                                                <TextBlock Text="{StaticResource MainLeft}" />
                                             </StackPanel>
                                         </Button>
 
-                                        <Button Grid.Row="2" Tag="MainRight" Click="OnPlacementPresetClick" AutomationProperties.Name="Application principale à droite" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Grid.Row="2" Tag="MainRight" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource MainRightAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" ColumnSpacing="3" RowSpacing="3">
                                                     <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
@@ -745,11 +745,11 @@
                                                     <Border Grid.Row="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.RowSpan="2" Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneAccentBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Principal à droite" />
+                                                <TextBlock Text="{StaticResource MainRight}" />
                                             </StackPanel>
                                         </Button>
 
-                                        <Button Grid.Row="2" Grid.Column="1" Tag="MainTop" Click="OnPlacementPresetClick" AutomationProperties.Name="Application principale en haut" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <Button Grid.Row="2" Grid.Column="1" Tag="MainTop" Click="OnPlacementPresetClick" AutomationProperties.Name="{StaticResource MainTopAutomation}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <StackPanel HorizontalAlignment="Center" Spacing="5">
                                                 <Grid Width="92" Height="46" ColumnSpacing="3" RowSpacing="3">
                                                     <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="2*" /></Grid.RowDefinitions>
@@ -758,50 +758,50 @@
                                                     <Border Grid.Row="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                     <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource ScenaLayoutPaneBrush}" CornerRadius="3" />
                                                 </Grid>
-                                                <TextBlock Text="Principal en haut" />
+                                                <TextBlock Text="{StaticResource MainTop}" />
                                             </StackPanel>
                                         </Button>
                                     </Grid>
 
                                     <Slider
-                                        Header="Taille relative dans les lignes ou colonnes"
+                                        Header="{StaticResource RelativeSizeHeader}"
                                         Minimum="0.1"
                                         Maximum="4"
                                         StepFrequency="0.05"
                                         Value="{Binding Weight, Mode=TwoWay}" />
                                 </StackPanel>
 
-                                <ToggleSwitch Header="Intervention ponctuelle" IsOn="{Binding IsIntervention, Mode=TwoWay}" />
+                                <ToggleSwitch Header="{StaticResource Intervention}" IsOn="{Binding IsIntervention, Mode=TwoWay}" />
                                 <Button
                                     Padding="12"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
-                                    AutomationProperties.Name="Définir le raccourci de l’intervention"
+                                    AutomationProperties.Name="{StaticResource InterventionShortcutAutomation}"
                                     Click="OnInterventionShortcutClick"
                                     Visibility="{Binding IsIntervention, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <Grid ColumnSpacing="10">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                         <FontIcon Glyph="&#xE765;" />
                                         <StackPanel Grid.Column="1" Spacing="2">
-                                            <TextBlock FontWeight="SemiBold" Text="Raccourci personnalisé" />
+                                            <TextBlock FontWeight="SemiBold" Text="{StaticResource CustomShortcut}" />
                                             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding ShortcutDisplay}" />
                                         </StackPanel>
                                         <FontIcon Grid.Column="2" Glyph="&#xE76C;" />
                                     </Grid>
                                 </Button>
                                 <TextBox
-                                    Header="Classe de fenêtre"
-                                    PlaceholderText="Optionnel"
+                                    Header="{StaticResource WindowClassHeader}"
+                                    PlaceholderText="{StaticResource OptionalPlaceholder}"
                                     Text="{Binding WindowClass, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBox
-                                    Header="Titre contient"
-                                    PlaceholderText="Texte stable du projet ou document"
+                                    Header="{StaticResource TitleContainsHeader}"
+                                    PlaceholderText="{StaticResource StableTextPlaceholder}"
                                     Text="{Binding TitleContains, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <Button
                                     HorizontalAlignment="Stretch"
-                                    AutomationProperties.Name="Retirer l’application"
+                                    AutomationProperties.Name="{StaticResource RemoveApplicationAutomation}"
                                     Click="OnSelectedRoleRemoveClick"
-                                    Content="Retirer du workspace" />
+                                    Content="{StaticResource RemoveFromWorkspace}" />
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -819,13 +819,13 @@
                 <Button
                     HorizontalAlignment="Left"
                     Click="OnDeleteWorkflowClick"
-                    Content="Supprimer le workspace" />
+                    Content="{StaticResource DeleteWorkspace}" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                    <Button Click="OnCancelWorkflowClick" Content="Annuler" />
+                    <Button Click="OnCancelWorkflowClick" Content="{StaticResource Cancel}" />
                     <Button
-                        AutomationProperties.Name="Enregistrer le workspace"
+                        AutomationProperties.Name="{StaticResource SaveWorkspaceAutomation}"
                         Click="OnSaveWorkflowClick"
-                        Content="Enregistrer"
+                        Content="{StaticResource Save}"
                         Style="{StaticResource AccentButtonStyle}" />
                 </StackPanel>
             </Grid>
@@ -859,18 +859,18 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid>
-                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="Ajouter une application" />
+                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="{StaticResource AddApplication}" />
                     <Button
                         HorizontalAlignment="Right"
-                        AutomationProperties.Name="Fermer la recherche d’applications"
+                        AutomationProperties.Name="{StaticResource CloseAppSearchAutomation}"
                         Click="OnApplicationPickerCloseClick">
                         <FontIcon Glyph="&#xE711;" />
                     </Button>
                 </Grid>
                 <TextBox
                     Grid.Row="1"
-                    Header="Rechercher"
-                    PlaceholderText="Nom de l’application ou de la fenêtre"
+                    Header="{StaticResource SearchHeader}"
+                    PlaceholderText="{StaticResource AppSearchPlaceholder}"
                     Text="{Binding EditorInteraction.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 <ListView
                     Grid.Row="2"
@@ -907,22 +907,22 @@
                     Spacing="10">
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="Aucune application trouvée."
+                        Text="{StaticResource NoAppsFound}"
                         Visibility="{Binding EditorInteraction.HasNoSearchResults, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                     <Button
                         MinWidth="540"
                         Padding="12"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Stretch"
-                        AutomationProperties.Name="Choisir un exécutable"
+                        AutomationProperties.Name="{StaticResource ChooseExecutableAutomation}"
                         Click="OnBrowseExecutableClick"
                         CornerRadius="4">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <SymbolIcon Symbol="OpenFile" />
                             <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock FontWeight="SemiBold" Text="Choisir un exécutable" />
-                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Parcourir les fichiers de cet ordinateur" />
+                                <TextBlock FontWeight="SemiBold" Text="{StaticResource ChooseExecutable}" />
+                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource BrowseFiles}" />
                             </StackPanel>
                             <FontIcon Grid.Column="2" Glyph="&#xE76C;" />
                         </Grid>
@@ -953,7 +953,7 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Grid>
                     <StackPanel Spacing="3">
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="Choisir un écran" />
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{StaticResource ChooseScreen}" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding EditorInteraction.PendingDisplayName}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Button HorizontalAlignment="Right" Click="OnMonitorPickerCloseClick">
@@ -984,7 +984,7 @@
                 <TextBlock
                     Grid.Row="2"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Text="La première application occupe tout l’écran. Les suivantes partagent automatiquement l’espace verticalement."
+                    Text="{StaticResource MonitorPlacementDescription}"
                     TextWrapping="Wrap" />
             </Grid>
         </Border>
@@ -1015,12 +1015,12 @@
                         <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding EditorInteraction.ShortcutRecorderTitle}" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Scena écoute maintenant le clavier."
+                            Text="{StaticResource ShortcutListening}"
                             TextWrapping="Wrap" />
                     </StackPanel>
                     <Button
                         HorizontalAlignment="Right"
-                        AutomationProperties.Name="Fermer l’écoute du raccourci"
+                        AutomationProperties.Name="{StaticResource CloseShortcutListenerAutomation}"
                         Click="OnShortcutRecorderCloseClick">
                         <FontIcon Glyph="&#xE711;" />
                     </Button>
@@ -1042,17 +1042,17 @@
                         <TextBlock
                             FontSize="18"
                             FontWeight="SemiBold"
-                            Text="Appuyez sur le raccourci souhaité"
+                            Text="{StaticResource PressShortcut}"
                             TextAlignment="Center" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Par exemple : Ctrl + Alt + D"
+                            Text="{StaticResource ShortcutExample}"
                             TextAlignment="Center" />
                     </StackPanel>
                 </Border>
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                    <Button Click="OnShortcutRecorderClearClick" Content="Supprimer le raccourci" />
-                    <Button Click="OnShortcutRecorderCloseClick" Content="Annuler" />
+                    <Button Click="OnShortcutRecorderClearClick" Content="{StaticResource RemoveShortcut}" />
+                    <Button Click="OnShortcutRecorderCloseClick" Content="{StaticResource Cancel}" />
                 </StackPanel>
             </StackPanel>
         </Border>

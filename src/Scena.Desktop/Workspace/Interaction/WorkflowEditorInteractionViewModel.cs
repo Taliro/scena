@@ -1,13 +1,15 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Discovery;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Workspace.Editing;
 
 namespace Scena.Desktop.Workspace.Interaction;
 
 public sealed class WorkflowEditorInteractionViewModel(
     IObservedWindowSource observedWindows,
-    IObservedWindowFilter windowFilter) : ObservableObject
+    IObservedWindowFilter windowFilter,
+    ITextLocalizer text) : ObservableObject
 {
     private string _searchQuery = string.Empty;
     private bool _isApplicationPickerOpen;
@@ -52,14 +54,14 @@ public sealed class WorkflowEditorInteractionViewModel(
     }
 
     public string ShortcutRecorderTitle => _shortcutRole is null
-        ? "Raccourci du workspace"
-        : $"Raccourci de « {_shortcutRole.DisplayName} »";
+        ? text["WorkspaceShortcutTitle"]
+        : text.Format("RoleShortcutTitleFormat", _shortcutRole.DisplayName);
 
     public bool HasNoSearchResults => SearchResults.Count == 0;
 
     public string PendingDisplayName => _pendingWindow?.Title
         ?? Path.GetFileNameWithoutExtension(_pendingExecutablePath)
-        ?? "Application";
+        ?? text["ApplicationFallback"];
 
     public WorkflowRoleEditorViewModel? SelectedRole
     {
@@ -109,7 +111,7 @@ public sealed class WorkflowEditorInteractionViewModel(
         WorkflowRoleEditorViewModel role = _pendingWindow is not null
             ? editor.AddObservedWindow(_pendingWindow, monitor)
             : editor.AddExecutable(
-                _pendingExecutablePath ?? throw new InvalidOperationException("Aucune application n'a été sélectionnée."),
+                _pendingExecutablePath ?? throw new InvalidOperationException(text["NoApplicationSelected"]),
                 monitor);
 
         SelectedRole = role;

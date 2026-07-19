@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <RootNamespace>Scena.Desktop</RootNamespace>
-    <AssemblyName>Scena.Desktop</AssemblyName>
+    <AssemblyName>Scena</AssemblyName>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -13,6 +13,7 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Brand\Scena.ico</ApplicationIcon>
+    <NeutralLanguage>en-US</NeutralLanguage>
     <VersionPrefix>0.1.0</VersionPrefix>
     <Company>Scena</Company>
     <Product>Scena</Product>

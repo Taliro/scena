@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Scena.Desktop.Interventions.Runtime;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Status;
 using Scena.Desktop.Workspace;
 using Scena.Workflows.Identity;
@@ -12,17 +13,20 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
     private readonly IInterventionController _controller;
     private readonly WorkflowWorkspaceViewModel _workspace;
     private readonly ShellStatusViewModel _status;
+    private readonly ITextLocalizer _text;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private bool _disposed;
 
     public InterventionCoordinator(
         IInterventionController controller,
         WorkflowWorkspaceViewModel workspace,
-        ShellStatusViewModel status)
+        ShellStatusViewModel status,
+        ITextLocalizer text)
     {
         _controller = controller;
         _workspace = workspace;
         _status = status;
+        _text = text;
         _workspace.ActiveWorkflowChanged += OnActiveWorkflowChanged;
     }
 
@@ -37,8 +41,7 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
             if (result.Outcome == InterventionToggleOutcome.Unavailable)
             {
                 throw new InvalidOperationException(
-                    $"Scena n’a pas trouvé la fenêtre de « {role.Name.Value} » après son lancement. " +
-                    "Vérifiez l’exécutable et les critères de fenêtre du workspace.");
+                    _text.Format("InterventionUnavailableFormat", role.Name.Value));
             }
         }
         finally
@@ -99,7 +102,7 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
         if (_workspace.ActiveWorkflow is not { } activeWorkflow ||
             !activeWorkflow.Roles.Any(role => role.Id == roleId && role.IsIntervention))
         {
-            throw new InvalidOperationException("Cette intervention n’appartient plus au workspace actif.");
+            throw new InvalidOperationException(_text["InterventionNotActive"]);
         }
     }
 }

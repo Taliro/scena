@@ -1,8 +1,9 @@
 using Scena.Desktop.Tray.Interop;
+using Scena.Desktop.Localization;
 
 namespace Scena.Desktop.Tray.Menu;
 
-public sealed class Win32TrayCommandMenu : ITrayCommandMenu
+public sealed class Win32TrayCommandMenu(ITextLocalizer text) : ITrayCommandMenu
 {
     private const uint OpenCommand = 1;
     private const uint QuitCommand = 2;
@@ -17,9 +18,9 @@ public sealed class Win32TrayCommandMenu : ITrayCommandMenu
 
         try
         {
-            TrayNativeMethods.AppendMenu(menu, TrayNativeMethods.MenuFlags.String, OpenCommand, "Ouvrir Scena");
+            TrayNativeMethods.AppendMenu(menu, TrayNativeMethods.MenuFlags.String, OpenCommand, text["OpenScena"]);
             TrayNativeMethods.AppendMenu(menu, TrayNativeMethods.MenuFlags.Separator, 0, string.Empty);
-            TrayNativeMethods.AppendMenu(menu, TrayNativeMethods.MenuFlags.String, QuitCommand, "Quitter Scena");
+            TrayNativeMethods.AppendMenu(menu, TrayNativeMethods.MenuFlags.String, QuitCommand, text["QuitScena"]);
             TrayNativeMethods.GetCursorPosition(out TrayNativeMethods.Point cursor);
             TrayNativeMethods.SetForegroundWindow(ownerWindow);
             uint selected = TrayNativeMethods.TrackPopupMenu(

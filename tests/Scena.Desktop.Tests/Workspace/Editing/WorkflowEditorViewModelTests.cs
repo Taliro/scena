@@ -2,6 +2,7 @@ using Scena.Desktop.Discovery;
 using Scena.Desktop.Interventions.Shortcuts;
 using Scena.Desktop.Programs.Icons;
 using Scena.Desktop.Workspace.Editing;
+using Scena.Desktop.Tests.Localization;
 using Scena.Workflows.Model;
 using Scena.Workflows.Interventions;
 using Scena.Workflows.Naming;
@@ -81,7 +82,8 @@ public sealed class WorkflowEditorViewModelTests
     private static WorkflowEditorViewModel CreateEditor() => new(
         Workflow.Create(new WorkflowName("Test workspace")),
         new KeyboardShortcutParser(),
-        new EmptyProgramIconProvider());
+        new EmptyProgramIconProvider(),
+        TestTextLocalizer.Instance);
 
     private static ObservedWindowViewModel Window(string title, uint processId) => new(
         processId.ToString(System.Globalization.CultureInfo.InvariantCulture),

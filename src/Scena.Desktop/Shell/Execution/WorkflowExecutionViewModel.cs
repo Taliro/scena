@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.AdaptiveTracking;
+using Scena.Desktop.Localization;
 using Scena.Desktop.WorkflowExecution;
 using Scena.Workflows.Model;
 
@@ -7,7 +8,8 @@ namespace Scena.Desktop.Shell.Execution;
 
 public sealed class WorkflowExecutionViewModel(
     IWorkflowExecutor executor,
-    IAdaptiveLayoutTracker adaptiveLayoutTracker) : ObservableObject
+    IAdaptiveLayoutTracker adaptiveLayoutTracker,
+    ITextLocalizer text) : ObservableObject
 {
     private bool _isRunning;
     private bool _hasResult;
@@ -35,7 +37,7 @@ public sealed class WorkflowExecutionViewModel(
     {
         if (workflow is null)
         {
-            throw new InvalidOperationException("Aucun workspace n’est actif.");
+            throw new InvalidOperationException(text["NoActiveWorkspace"]);
         }
 
         if (IsRunning)
@@ -50,10 +52,12 @@ public sealed class WorkflowExecutionViewModel(
             WorkflowExecutionResult result = await executor.ApplyAsync(workflow, cancellationToken);
             adaptiveLayoutTracker.Update(result.AppliedTargets);
             Message = result.MissingCount == 0
-                ? $"{result.MovedCount} fenêtre{(result.MovedCount > 1 ? "s" : string.Empty)} agencée{(result.MovedCount > 1 ? "s" : string.Empty)}."
-                : $"{result.MovedCount} agencée{(result.MovedCount > 1 ? "s" : string.Empty)}, " +
-                  $"{result.MissingCount} introuvable{(result.MissingCount > 1 ? "s" : string.Empty)} : " +
-                  string.Join(", ", result.MissingRoles);
+                ? text.Format("ExecutionSuccessFormat", result.MovedCount)
+                : text.Format(
+                    "ExecutionMissingFormat",
+                    result.MovedCount,
+                    result.MissingCount,
+                    string.Join(", ", result.MissingRoles));
             HasResult = true;
         }
         finally

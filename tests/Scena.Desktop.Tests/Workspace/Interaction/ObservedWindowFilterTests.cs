@@ -1,6 +1,7 @@
 using Scena.Desktop.Discovery;
 using Scena.Desktop.Interventions.Shortcuts;
 using Scena.Desktop.Programs.Icons;
+using Scena.Desktop.Tests.Localization;
 using Scena.Desktop.Workspace.Editing;
 using Scena.Desktop.Workspace.Interaction;
 using Scena.Workflows.Model;
@@ -36,7 +37,7 @@ public sealed class ObservedWindowFilterTests
     public void SearchStateExposesExecutableFallbackWhenNothingMatches()
     {
         FakeObservedWindowSource source = new([Window("Architecture", @"C:\Apps\Obsidian.exe", 20)]);
-        WorkflowEditorInteractionViewModel interaction = new(source, new ObservedWindowFilter());
+        WorkflowEditorInteractionViewModel interaction = new(source, new ObservedWindowFilter(), TestTextLocalizer.Instance);
 
         interaction.OpenApplicationPicker();
         interaction.SearchQuery = "not-installed";
@@ -52,11 +53,13 @@ public sealed class ObservedWindowFilterTests
         ObservedWindowViewModel window = Window("Architecture", @"C:\Apps\Obsidian.exe", 20);
         WorkflowEditorInteractionViewModel interaction = new(
             new FakeObservedWindowSource([window]),
-            new ObservedWindowFilter());
+            new ObservedWindowFilter(),
+            TestTextLocalizer.Instance);
         WorkflowEditorViewModel editor = new(
             Workflow.Create(new WorkflowName("Workspace")),
             new KeyboardShortcutParser(),
-            new EmptyProgramIconProvider());
+            new EmptyProgramIconProvider(),
+            TestTextLocalizer.Instance);
 
         interaction.OpenApplicationPicker();
         interaction.ChooseWindow(window);

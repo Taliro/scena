@@ -23,6 +23,7 @@ using Scena.Desktop.Interventions.Runtime.Matching;
 using Scena.Desktop.Interventions.Shortcuts;
 using Scena.Desktop.LayoutEditor.Creation;
 using Scena.Desktop.LayoutEditor.Mapping;
+using Scena.Desktop.Localization;
 using Scena.Desktop.Palette;
 using Scena.Desktop.Programs.Launching;
 using Scena.Desktop.Programs.Icons;
@@ -64,10 +65,12 @@ namespace Scena.Desktop.Bootstrap;
 
 public static class ScenaCompositionRoot
 {
-    public static ServiceProvider Build()
+    public static ServiceProvider Build(ITextLocalizer textLocalizer)
     {
+        ArgumentNullException.ThrowIfNull(textLocalizer);
         ServiceCollection services = new();
 
+        services.AddSingleton(textLocalizer);
         services.AddSingleton<IAgentProtocolCodec, JsonLineAgentProtocolCodec>();
         services.AddSingleton<NamedPipeAgentClient>();
         services.AddSingleton<IAgentHealthProbe, AgentHealthProbe>();
@@ -132,6 +135,7 @@ public static class ScenaCompositionRoot
         services.AddSingleton<ShellStatusViewModel>();
         services.AddSingleton<SceneShellViewModel>();
         services.AddSingleton<IMainWindowConfigurator, MainWindowConfigurator>();
+        services.AddSingleton<IWindowCursorPositioner, Win32WindowCursorPositioner>();
         services.AddSingleton<IShellShortcutMatcher, ShellShortcutMatcher>();
         services.AddSingleton<IShortcutRecorder, WindowsShortcutRecorder>();
         services.AddSingleton<WorkspaceSwitcherWindow>();

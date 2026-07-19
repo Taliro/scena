@@ -95,7 +95,16 @@ try {
 
     Copy-Item -LiteralPath $agentPath -Destination (Join-Path $publishPath 'scena-agent.exe') -Force
 
-    foreach ($requiredFile in @('Scena.exe', 'scena-agent.exe')) {
+    $requiredFiles = @(
+        'Scena.exe',
+        'Scena.pri',
+        'scena-agent.exe',
+        'Localization\Resources\English.xaml',
+        'Localization\Resources\French.xaml',
+        'Localization\Resources\SimplifiedChinese.xaml'
+    )
+
+    foreach ($requiredFile in $requiredFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $publishPath $requiredFile))) {
             throw "Le fichier requis '$requiredFile' manque dans la publication."
         }

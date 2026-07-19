@@ -63,5 +63,27 @@
              Link="DesktopSource/Workspace/WorkspaceTabViewModel.cs" />
     <Compile Include="../../src/Scena.Desktop/Workspaces/Catalog/*.cs"
              LinkBase="DesktopSource/Workspace/Catalog" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Model/*.cs"
+             LinkBase="DesktopSource/Updates/Model" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Versions/IUpdateVersionPolicy.cs"
+             Link="DesktopSource/Updates/Versions/IUpdateVersionPolicy.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Versions/ICurrentVersionProvider.cs"
+             Link="DesktopSource/Updates/Versions/ICurrentVersionProvider.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Versions/NumericUpdateVersionPolicy.cs"
+             Link="DesktopSource/Updates/Versions/NumericUpdateVersionPolicy.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Download/*.cs"
+             LinkBase="DesktopSource/Updates/Download" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Storage/IUpdateStoragePath.cs"
+             Link="DesktopSource/Updates/Storage/IUpdateStoragePath.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Coordination/*.cs"
+             LinkBase="DesktopSource/Updates/Coordination" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Discovery/IUpdateReleaseSource.cs"
+             Link="DesktopSource/Updates/Discovery/IUpdateReleaseSource.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Installation/IInstallationDetector.cs"
+             Link="DesktopSource/Updates/Installation/IInstallationDetector.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Installation/IUpdateInstaller.cs"
+             Link="DesktopSource/Updates/Installation/IUpdateInstaller.cs" />
+    <Compile Include="../../src/Scena.Desktop/Updates/Prompt/IUpdateConsentPrompt.cs"
+             Link="DesktopSource/Updates/Prompt/IUpdateConsentPrompt.cs" />
   </ItemGroup>
 </Project>

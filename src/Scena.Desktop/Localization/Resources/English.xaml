@@ -132,4 +132,8 @@
     <x:String x:Key="UnknownShortcutModifierFormat">The “{0}” modifier is unknown.</x:String>
     <x:String x:Key="ProgramLaunchFailedFormat">Unable to launch “{0}”.</x:String>
     <x:String x:Key="ScenaPathUnavailable">The Scena path is unavailable.</x:String>
+    <x:String x:Key="UpdateAvailableTitle">Scena update available</x:String>
+    <x:String x:Key="UpdateAvailableMessageFormat">Version {0} is available. Would you like to download and install it now?</x:String>
+    <x:String x:Key="InstallUpdate">Update now</x:String>
+    <x:String x:Key="UpdateLater">Later</x:String>
 </ResourceDictionary>

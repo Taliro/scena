@@ -21,7 +21,7 @@ The following rules are verified automatically:
 flowchart LR
     App["App.xaml.cs"] --> Root["ScenaCompositionRoot"]
     Root --> UI["WinUI 3 Shell and Workspace"]
-    Root --> Features["Tray, Settings, Palette, and Interventions"]
+    Root --> Features["Tray, Settings, Palette, Interventions, and Updates"]
     Root --> Execution["WorkspaceExecution and AdaptiveTracking"]
     UI --> Workspaces["Scena.Workspaces"]
     Execution --> Layouts["Scena.Layouts"]
@@ -96,6 +96,25 @@ the actual preview.
 
 The current composition supports linear splits per monitor. Nested split trees
 and free-form grids are outside the current scope.
+
+## Automatic updates
+
+The `Updates` feature is activated only for an Inno Setup installation. Its
+coordinator composes independent release discovery, version policy, consent,
+storage, verified download, and installer-launch services. At startup it reads
+the latest non-draft, non-prerelease GitHub Release and compares its numeric tag
+with the running assembly version.
+
+No package is downloaded until the WinUI consent dialog is accepted. The setup
+and its companion `.sha256` asset are then downloaded to a version-specific
+directory under `%LOCALAPPDATA%\Scena\Updates`. A checksum mismatch prevents
+execution. Once the elevated Inno Setup process starts, Scena follows its normal
+shutdown path so global shortcuts and the owned Rust agent are released.
+
+Network and release-metadata failures are isolated from application startup and
+written to diagnostic logs. Development and portable builds are identified by
+the absence of the Inno Setup uninstaller and therefore never update
+themselves.
 
 ## Applying a workspace
 

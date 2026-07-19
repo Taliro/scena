@@ -10,6 +10,7 @@ using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.ShortcutRouting;
 using Scena.Desktop.Shell;
 using Scena.Desktop.Tray;
+using Scena.Desktop.Updates.Coordination;
 using Scena.Desktop.WorkspaceExecution.Transitions;
 
 namespace Scena.Desktop;
@@ -25,6 +26,7 @@ public partial class App : Application, IDisposable
     private IWorkspaceWindowTransition? _workspaceWindowTransition;
     private IDiagnosticLogger? _log;
     private IActivityLogger? _activity;
+    private readonly CancellationTokenSource _lifetime = new();
     private bool _quitStarted;
     private bool _disposed;
 
@@ -54,6 +56,9 @@ public partial class App : Application, IDisposable
             _window.Closed += OnWindowClosed;
             _window.Activate();
             _trayLifecycle.Attach(_window);
+            _ = RunAutomaticUpdateAsync(
+                services.GetRequiredService<IAutoUpdateCoordinator>(),
+                _lifetime.Token);
         }
         catch (Exception error)
         {
@@ -75,7 +80,9 @@ public partial class App : Application, IDisposable
             _trayLifecycle.BeginShutdown();
         }
 
+        _lifetime.Cancel();
         _services?.Dispose();
+        _lifetime.Dispose();
         UnhandledException -= OnUnhandledException;
         _disposed = true;
         GC.SuppressFinalize(this);
@@ -84,13 +91,18 @@ public partial class App : Application, IDisposable
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "This is the top-level native tray event boundary.")]
     private async void OnQuitRequested(object? sender, EventArgs args)
     {
+        await ShutdownAsync("Quit requested from the notification-area lifecycle.");
+    }
+
+    private async Task ShutdownAsync(string activityDetails)
+    {
         if (_quitStarted)
         {
             return;
         }
 
         _quitStarted = true;
-        _activity?.Record("Quit Scena", "Quit requested from the notification-area lifecycle.");
+        _activity?.Record("Quit Scena", activityDetails);
         _log?.Info("Scena shutdown started.");
         await Task.Yield();
         _trayLifecycle?.BeginShutdown();
@@ -134,6 +146,28 @@ public partial class App : Application, IDisposable
         {
             _window?.Close();
             Dispose();
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "An unavailable update service must never prevent Scena from starting.")]
+    private async Task RunAutomaticUpdateAsync(
+        IAutoUpdateCoordinator autoUpdateCoordinator,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (await autoUpdateCoordinator.RunAsync(cancellationToken))
+            {
+                await ShutdownAsync("A verified update installer was started with user consent.");
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Normal application shutdown while a network request is still active.
+        }
+        catch (Exception error)
+        {
+            _log?.Failure("Automatic update check failed; Scena will continue with the installed version.", error);
         }
     }
 

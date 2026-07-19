@@ -47,6 +47,13 @@ using Scena.Desktop.Tray;
 using Scena.Desktop.Tray.Icon;
 using Scena.Desktop.Tray.Menu;
 using Scena.Desktop.Tray.NotificationArea;
+using Scena.Desktop.Updates.Coordination;
+using Scena.Desktop.Updates.Discovery;
+using Scena.Desktop.Updates.Download;
+using Scena.Desktop.Updates.Installation;
+using Scena.Desktop.Updates.Prompt;
+using Scena.Desktop.Updates.Storage;
+using Scena.Desktop.Updates.Versions;
 using Scena.Desktop.Workspaces;
 using Scena.Desktop.Workspaces.Catalog;
 using Scena.Desktop.Workspaces.DragDrop;
@@ -81,6 +88,16 @@ public static class ScenaCompositionRoot
         services.AddSingleton<ILogFileWriter, QueuedLogFileWriter>();
         services.AddSingleton<IDiagnosticLogger, DiagnosticLogger>();
         services.AddSingleton<IActivityLogger, ActivityLogger>();
+        services.AddSingleton(_ => CreateUpdateHttpClient());
+        services.AddSingleton<IInstallationDetector, InnoSetupInstallationDetector>();
+        services.AddSingleton<IUpdateReleaseSource, GitHubUpdateReleaseSource>();
+        services.AddSingleton<ICurrentVersionProvider, AssemblyCurrentVersionProvider>();
+        services.AddSingleton<IUpdateVersionPolicy, NumericUpdateVersionPolicy>();
+        services.AddSingleton<IUpdateStoragePath, LocalUpdateStoragePath>();
+        services.AddSingleton<IUpdatePackageDownloader, VerifiedUpdatePackageDownloader>();
+        services.AddSingleton<IUpdateInstaller, InnoSetupUpdateInstaller>();
+        services.AddSingleton<IUpdateConsentPrompt, ContentDialogUpdateConsentPrompt>();
+        services.AddSingleton<IAutoUpdateCoordinator, AutoUpdateCoordinator>();
         services.AddSingleton<IAgentProtocolCodec, JsonLineAgentProtocolCodec>();
         services.AddSingleton<NamedPipeAgentClient>();
         services.AddSingleton<IAgentHealthProbe, AgentHealthProbe>();
@@ -178,4 +195,17 @@ public static class ScenaCompositionRoot
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Scena",
         "workspaces.json");
+
+    private static HttpClient CreateUpdateHttpClient()
+    {
+        HttpClient client = new()
+        {
+            Timeout = TimeSpan.FromSeconds(30),
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            $"Scena/{typeof(App).Assembly.GetName().Version}");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+        return client;
+    }
 }

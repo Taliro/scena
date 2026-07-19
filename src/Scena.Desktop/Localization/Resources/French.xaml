@@ -132,4 +132,8 @@
     <x:String x:Key="UnknownShortcutModifierFormat">Le modificateur « {0} » est inconnu.</x:String>
     <x:String x:Key="ProgramLaunchFailedFormat">Impossible de lancer « {0} ».</x:String>
     <x:String x:Key="ScenaPathUnavailable">Le chemin de Scena est introuvable.</x:String>
+    <x:String x:Key="UpdateAvailableTitle">Mise à jour de Scena disponible</x:String>
+    <x:String x:Key="UpdateAvailableMessageFormat">La version {0} est disponible. Voulez-vous la télécharger et l’installer maintenant ?</x:String>
+    <x:String x:Key="InstallUpdate">Mettre à jour</x:String>
+    <x:String x:Key="UpdateLater">Plus tard</x:String>
 </ResourceDictionary>

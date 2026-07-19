@@ -132,4 +132,8 @@
     <x:String x:Key="UnknownShortcutModifierFormat">未知的修饰键“{0}”。</x:String>
     <x:String x:Key="ProgramLaunchFailedFormat">无法启动“{0}”。</x:String>
     <x:String x:Key="ScenaPathUnavailable">找不到 Scena 路径。</x:String>
+    <x:String x:Key="UpdateAvailableTitle">Scena 有可用更新</x:String>
+    <x:String x:Key="UpdateAvailableMessageFormat">版本 {0} 已发布。是否立即下载并安装？</x:String>
+    <x:String x:Key="InstallUpdate">立即更新</x:String>
+    <x:String x:Key="UpdateLater">稍后</x:String>
 </ResourceDictionary>

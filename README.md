@@ -43,6 +43,9 @@ low-latency Win32 operations are delegated to a Rust agent.
 - native `Open Scena` and `Quit Scena` commands from the notification area;
 - an interface localized in English, French, and Simplified Chinese, selected
   automatically from the Windows display language;
+- startup update checks against the latest stable GitHub Release, with explicit
+  user consent before any download or installation and SHA-256 setup
+  verification;
 - shutdown of every owned Rust process when the application exits.
 
 `Quit Scena` first restores hidden interventions, then stops the interface and
@@ -140,6 +143,13 @@ git push origin v0.1.0
 
 The action builds and tests Scena on Windows, creates the GitHub Release when
 needed, and uploads the x64 setup together with its SHA-256 file.
+
+Installed copies query GitHub's latest stable release endpoint at startup.
+Portable and development builds skip this check. When a newer numeric version
+is available, Scena asks the user whether to update. Choosing `Later` performs
+no download. Choosing `Update now` downloads both release assets to
+`%LOCALAPPDATA%\Scena\Updates`, verifies the setup SHA-256, starts Inno Setup,
+and then performs Scena's normal clean shutdown.
 
 ## Automated checks
 

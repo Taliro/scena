@@ -3,6 +3,7 @@ using Scena.Desktop.Interventions.Shortcuts;
 using Scena.Desktop.Programs.Icons;
 using Scena.Desktop.Workspaces.Editing;
 using Scena.Desktop.Tests.Localization;
+using Scena.Layouts.Presets;
 using Scena.Workspaces.Model;
 using Scena.Workspaces.Interventions;
 using Scena.Workspaces.Naming;
@@ -50,6 +51,25 @@ public sealed class WorkspaceEditorViewModelTests
 
         Assert.Equal("secondary", role.Monitor);
         Assert.Single(editor.Build().Roles);
+    }
+
+    [Fact]
+    public void ScreenOrganizationUpdatesEveryApplicationOnThatScreenOnly()
+    {
+        WorkspaceEditorViewModel editor = CreateEditor();
+        WorkspaceRoleEditorViewModel first = editor.AddObservedWindow(Window("Editor", 1), "primary");
+        WorkspaceRoleEditorViewModel second = editor.AddObservedWindow(Window("Browser", 2), "primary");
+        WorkspaceRoleEditorViewModel otherScreen = editor.AddObservedWindow(Window("Notes", 3), "secondary");
+
+        editor.ApplyLayoutPreset("primary", LayoutPresetKind.Columns);
+
+        Assert.All([first, second], role =>
+        {
+            Assert.Equal("columns", role.Slot);
+            Assert.Equal(SplitOrientation.Horizontal, role.Orientation);
+        });
+        Assert.Equal("rows", otherScreen.Slot);
+        Assert.Equal(SplitOrientation.Vertical, otherScreen.Orientation);
     }
 
     [Fact]

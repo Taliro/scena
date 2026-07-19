@@ -130,7 +130,8 @@ public sealed class WorkspaceEditorViewModel : ObservableObject
                      !role.IsIntervention &&
                      string.Equals(role.Monitor, monitor, StringComparison.OrdinalIgnoreCase)))
         {
-            role.LayoutPreset = preset;
+            role.Slot = WorkspaceLayoutPreset.ToSlot(preset);
+            role.Orientation = OrientationFor(preset, role.Orientation);
             role.Weight = 1D;
         }
     }
@@ -242,11 +243,20 @@ public sealed class WorkspaceEditorViewModel : ObservableObject
                      !role.IsIntervention &&
                      string.Equals(role.Monitor, monitor, StringComparison.OrdinalIgnoreCase)))
         {
+            role.Slot = WorkspaceLayoutPreset.ToSlot(LayoutPresetKind.Rows);
             role.Orientation = SplitOrientation.Vertical;
-            role.LayoutPreset = LayoutPresetKind.Rows;
             role.Weight = 1D;
         }
     }
+
+    private static SplitOrientation OrientationFor(
+        LayoutPresetKind preset,
+        SplitOrientation fallback) => preset switch
+        {
+            LayoutPresetKind.Columns => SplitOrientation.Horizontal,
+            LayoutPresetKind.Rows => SplitOrientation.Vertical,
+            _ => fallback,
+        };
 
     private static ProgramId CreateProgramId() => new(Guid.NewGuid().ToString("N"));
 

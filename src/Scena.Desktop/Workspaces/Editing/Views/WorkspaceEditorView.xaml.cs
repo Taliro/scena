@@ -6,6 +6,7 @@ using Windows.ApplicationModel.DataTransfer;
 using Scena.Desktop.Discovery;
 using Scena.Desktop.LayoutEditor.Controls;
 using Scena.Desktop.LayoutEditor.Events;
+using Scena.Desktop.Workspaces.LayoutDesign;
 using Scena.Layouts.Presets;
 
 namespace Scena.Desktop.Workspaces.Editing.Views;
@@ -154,16 +155,16 @@ public sealed partial class WorkspaceEditorView : UserControl
         }
     }
 
-    private void OnPlacementPresetClick(object sender, RoutedEventArgs args)
+    private void OnMonitorPlacementPresetClick(object sender, RoutedEventArgs args)
     {
         if (sender is not FrameworkElement { Tag: string preset } ||
-            Dependencies.ViewModel.EditorInteraction.SelectedRole is not WorkspaceRoleEditorViewModel role ||
+            ((FrameworkElement)sender).DataContext is not WorkspaceMonitorPreviewViewModel monitor ||
             !Enum.TryParse(preset, true, out LayoutPresetKind layoutPreset))
         {
             return;
         }
 
-        Dependencies.ViewModel.Workspace.Editor.ApplyLayoutPreset(role.Monitor, layoutPreset);
+        monitor.ApplyOrganization(layoutPreset);
     }
 
     private void OnInterventionRoleClick(object sender, RoutedEventArgs args)

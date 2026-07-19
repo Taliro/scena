@@ -8,6 +8,12 @@ public sealed class MainWindowConfigurator : IMainWindowConfigurator
 {
     public void Configure(Window window, UIElement titleBar)
     {
+        string iconPath = Path.Combine(AppContext.BaseDirectory, "Brand", "Scena.ico");
+        if (File.Exists(iconPath))
+        {
+            window.AppWindow.SetIcon(iconPath);
+        }
+
         window.ExtendsContentIntoTitleBar = true;
         window.SetTitleBar(titleBar);
         window.AppWindow.Title = "Scena";

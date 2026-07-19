@@ -2,8 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Interventions.Shortcuts;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Programs.Icons;
-using Scena.Desktop.Workspaces.LayoutPresets;
-using Scena.Layouts.Presets;
 using Scena.Workspaces.Identity;
 using Scena.Workspaces.Matching;
 using Scena.Workspaces.Model;
@@ -85,44 +83,13 @@ public sealed class WorkspaceRoleEditorViewModel : ObservableObject
     public string Slot
     {
         get => _slot;
-        set
-        {
-            if (SetProperty(ref _slot, value))
-            {
-                OnPropertyChanged(nameof(LayoutPreset));
-            }
-        }
-    }
-
-    public LayoutPresetKind LayoutPreset
-    {
-        get => WorkspaceLayoutPreset.Parse(Slot, Orientation);
-        set
-        {
-            Slot = WorkspaceLayoutPreset.ToSlot(value);
-            if (value == LayoutPresetKind.Columns)
-            {
-                Orientation = SplitOrientation.Horizontal;
-            }
-            else if (value == LayoutPresetKind.Rows)
-            {
-                Orientation = SplitOrientation.Vertical;
-            }
-
-            OnPropertyChanged();
-        }
+        set => SetProperty(ref _slot, value);
     }
 
     public SplitOrientation Orientation
     {
         get => _orientation;
-        set
-        {
-            if (SetProperty(ref _orientation, value))
-            {
-                OnPropertyChanged(nameof(LayoutPreset));
-            }
-        }
+        set => SetProperty(ref _orientation, value);
     }
 
     public double Weight

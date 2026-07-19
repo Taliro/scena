@@ -220,7 +220,12 @@ public sealed class WorkspaceLayoutDesignViewModel : ObservableObject, IDisposab
         WorkspacePanePreviewViewModel[] panes = monitorRoles
             .Select((role, index) => new WorkspacePanePreviewViewModel(role, bounds[index]))
             .ToArray();
-        _mutablePreviews.Add(new WorkspaceMonitorPreviewViewModel(monitor.DeviceName, monitor.DisplayName, panes));
+        _mutablePreviews.Add(new WorkspaceMonitorPreviewViewModel(
+            monitor.DeviceName,
+            monitor.DisplayName,
+            preset,
+            panes,
+            organization => _editor.ApplyLayoutPreset(monitor.DeviceName, organization)));
     }
 
     private void ReplaceInterventions(IEnumerable<WorkspaceRoleEditorViewModel> roles)

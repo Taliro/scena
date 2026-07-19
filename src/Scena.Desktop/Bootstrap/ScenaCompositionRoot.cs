@@ -47,26 +47,26 @@ using Scena.Desktop.Tray;
 using Scena.Desktop.Tray.Icon;
 using Scena.Desktop.Tray.Menu;
 using Scena.Desktop.Tray.NotificationArea;
-using Scena.Desktop.Workspace;
-using Scena.Desktop.Workspace.Catalog;
-using Scena.Desktop.Workspace.DragDrop;
-using Scena.Desktop.Workspace.Editing;
-using Scena.Desktop.Workspace.LayoutDesign;
-using Scena.Desktop.Workspace.Interaction;
-using Scena.Desktop.Workspace.Presentation;
-using Scena.Desktop.Workspace.Sessions;
-using Scena.Desktop.WorkflowExecution;
-using Scena.Desktop.WorkflowExecution.Matching;
-using Scena.Desktop.WorkflowExecution.Monitors;
-using Scena.Desktop.WorkflowExecution.Planning;
-using Scena.Desktop.WorkflowExecution.Projection;
-using Scena.Desktop.WorkflowExecution.Resolution;
-using Scena.Desktop.WorkflowExecution.Transitions;
+using Scena.Desktop.Workspaces;
+using Scena.Desktop.Workspaces.Catalog;
+using Scena.Desktop.Workspaces.DragDrop;
+using Scena.Desktop.Workspaces.Editing;
+using Scena.Desktop.Workspaces.LayoutDesign;
+using Scena.Desktop.Workspaces.Interaction;
+using Scena.Desktop.Workspaces.Presentation;
+using Scena.Desktop.Workspaces.Sessions;
+using Scena.Desktop.WorkspaceExecution;
+using Scena.Desktop.WorkspaceExecution.Matching;
+using Scena.Desktop.WorkspaceExecution.Monitors;
+using Scena.Desktop.WorkspaceExecution.Planning;
+using Scena.Desktop.WorkspaceExecution.Projection;
+using Scena.Desktop.WorkspaceExecution.Resolution;
+using Scena.Desktop.WorkspaceExecution.Transitions;
 using Scena.Layouts.Split.Resizing;
 using Scena.Layouts.Presets;
-using Scena.Workflows.Repository;
-using Scena.Workflows.Repository.Json;
-using Scena.Workflows.Repository.Paths;
+using Scena.Workspaces.Repository;
+using Scena.Workspaces.Repository.Json;
+using Scena.Workspaces.Repository.Paths;
 
 namespace Scena.Desktop.Bootstrap;
 
@@ -102,9 +102,11 @@ public static class ScenaCompositionRoot
         services.AddSingleton<ObservedWindowsViewModel>();
         services.AddSingleton<IObservedWindowSource>(provider => provider.GetRequiredService<ObservedWindowsViewModel>());
         services.AddSingleton<IObservedMonitorSource>(provider => provider.GetRequiredService<ObservedWindowsViewModel>());
-        services.AddSingleton<IWorkflowStoragePath>(_ => new FixedWorkflowStoragePath(GetWorkflowFilePath()));
-        services.AddSingleton<IWorkflowRepository>(provider => new JsonWorkflowRepository(
-            provider.GetRequiredService<IWorkflowStoragePath>()));
+        string workspaceFilePath = GetWorkspaceFilePath();
+        LegacyWorkspaceStorageMigrator.Migrate(workspaceFilePath);
+        services.AddSingleton<IWorkspaceStoragePath>(_ => new FixedWorkspaceStoragePath(workspaceFilePath));
+        services.AddSingleton<IWorkspaceRepository>(provider => new JsonWorkspaceRepository(
+            provider.GetRequiredService<IWorkspaceStoragePath>()));
         services.AddSingleton<IKeyboardShortcutParser, KeyboardShortcutParser>();
         services.AddSingleton<IShortcutKeyMapper, WindowsShortcutKeyMapper>();
         services.AddSingleton<IGlobalHotkeyRegistry, Win32GlobalHotkeyRegistry>();
@@ -112,19 +114,19 @@ public static class ScenaCompositionRoot
         services.AddSingleton<IInterventionWindowMatchStrategy, InterventionWindowMatchStrategy>();
         services.AddSingleton<IInterventionCoordinator, InterventionCoordinator>();
         services.AddSingleton<IGlobalShortcutCoordinator, GlobalShortcutCoordinator>();
-        services.AddSingleton<IWorkflowEditorFactory, WorkflowEditorFactory>();
-        services.AddSingleton<IWorkflowLayoutDesignFactory, WorkflowLayoutDesignFactory>();
-        services.AddSingleton<IWorkflowCatalog, WorkflowCatalog>();
-        services.AddSingleton<IWorkflowEditorSession, WorkflowEditorSession>();
-        services.AddSingleton<IWorkflowDragDropService, WorkflowDragDropService>();
+        services.AddSingleton<IWorkspaceEditorFactory, WorkspaceEditorFactory>();
+        services.AddSingleton<IWorkspaceLayoutDesignFactory, WorkspaceLayoutDesignFactory>();
+        services.AddSingleton<IWorkspaceCatalog, WorkspaceCatalog>();
+        services.AddSingleton<IWorkspaceEditorSession, WorkspaceEditorSession>();
+        services.AddSingleton<IWorkspaceDragDropService, WorkspaceDragDropService>();
         services.AddSingleton<IObservedWindowFilter, ObservedWindowFilter>();
-        services.AddSingleton<WorkflowEditorInteractionViewModel>();
-        services.AddSingleton<IWorkflowPresentationProjection, WorkflowPresentationProjection>();
-        services.AddSingleton<IWorkflowRoleIdMapper, WorkflowRoleIdMapper>();
+        services.AddSingleton<WorkspaceEditorInteractionViewModel>();
+        services.AddSingleton<IWorkspacePresentationProjection, WorkspacePresentationProjection>();
+        services.AddSingleton<IWorkspaceRoleIdMapper, WorkspaceRoleIdMapper>();
         services.AddSingleton<IMonitorTargetMapper, MonitorTargetMapper>();
-        services.AddSingleton<IWorkflowSplitMonitorFactory, WorkflowSplitMonitorFactory>();
+        services.AddSingleton<IWorkspaceSplitMonitorFactory, WorkspaceSplitMonitorFactory>();
         services.AddSingleton<ISplitResizeStrategy, AdjacentPaneResizeStrategy>();
-        services.AddSingleton<WorkflowWorkspaceViewModel>();
+        services.AddSingleton<WorkspaceViewModel>();
         services.AddSingleton<CommandPaletteViewModel>();
         services.AddSingleton<IExecutablePicker, ExecutablePicker>();
         services.AddSingleton<IExecutableLaunchTargetResolver, SquirrelExecutableLaunchTargetResolver>();
@@ -134,11 +136,11 @@ public static class ScenaCompositionRoot
         services.AddSingleton<IWindowMatchStrategy, CompositeWindowMatchStrategy>();
         services.AddSingleton<IMonitorResolutionStrategy, MonitorResolutionStrategy>();
         services.AddSingleton<IWorkspaceMonitorResolutionStrategy, WorkspaceMonitorResolutionStrategy>();
-        services.AddSingleton<IWorkflowBoundsProjector, WeightedWorkflowBoundsProjector>();
+        services.AddSingleton<IWorkspaceBoundsProjector, WeightedWorkspaceBoundsProjector>();
         services.AddSingleton<ILayoutPresetProjector, LayoutPresetProjector>();
-        services.AddSingleton<IWorkflowWindowResolver, PollingWorkflowWindowResolver>();
-        services.AddSingleton<IWorkflowExecutionPlanner, WorkflowExecutionPlanner>();
-        services.AddSingleton<IWorkflowExecutor, WorkflowExecutor>();
+        services.AddSingleton<IWorkspaceWindowResolver, PollingWorkspaceWindowResolver>();
+        services.AddSingleton<IWorkspaceExecutionPlanner, WorkspaceExecutionPlanner>();
+        services.AddSingleton<IWorkspaceExecutor, WorkspaceExecutor>();
         services.AddSingleton<IWorkspaceWindowFocus, Win32WorkspaceWindowFocus>();
         services.AddSingleton<IWorkspaceWindowTransition, ExclusiveWorkspaceWindowTransition>();
         services.AddSingleton<IAdaptiveWindowGroupStrategy, GeometricAdaptiveWindowGroupStrategy>();
@@ -149,7 +151,7 @@ public static class ScenaCompositionRoot
         services.AddSingleton<IAdaptiveLayoutTracker, AdaptiveLayoutTracker>();
         services.AddSingleton<IStartupRegistration, WindowsStartupRegistration>();
         services.AddSingleton<SettingsViewModel>();
-        services.AddSingleton<WorkflowExecutionViewModel>();
+        services.AddSingleton<WorkspaceExecutionViewModel>();
         services.AddSingleton<ShellStatusViewModel>();
         services.AddSingleton<SceneShellViewModel>();
         services.AddSingleton<IMainWindowConfigurator, MainWindowConfigurator>();
@@ -172,8 +174,8 @@ public static class ScenaCompositionRoot
         });
     }
 
-    private static string GetWorkflowFilePath() => Path.Combine(
+    private static string GetWorkspaceFilePath() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Scena",
-        "workflows.json");
+        "workspaces.json");
 }

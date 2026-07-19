@@ -6,7 +6,7 @@ using Scena.Desktop.AdaptiveTracking.Model;
 using Scena.Desktop.AdaptiveTracking.Positioning;
 using Scena.Desktop.AdaptiveTracking.Resizing;
 using Scena.Desktop.AdaptiveTracking.Scheduling;
-using Scena.Desktop.WorkflowExecution.Planning;
+using Scena.Desktop.WorkspaceExecution.Planning;
 
 namespace Scena.Desktop.Tests.AdaptiveTracking;
 
@@ -64,7 +64,7 @@ public sealed class AdaptiveLayoutTrackerTests
         Assert.Empty(source.TrackedHandles);
     }
 
-    private static WorkflowMoveTarget Target(string handle, WindowBounds bounds) =>
+    private static WorkspaceMoveTarget Target(string handle, WindowBounds bounds) =>
         new(handle, bounds, handle);
 
     private sealed class RecordingLocationEventSource : IWindowLocationEventSource

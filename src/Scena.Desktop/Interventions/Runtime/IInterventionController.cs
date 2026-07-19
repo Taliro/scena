@@ -1,15 +1,15 @@
-using Scena.Workflows.Model;
+using Scena.Workspaces.Model;
 
 namespace Scena.Desktop.Interventions.Runtime;
 
 public interface IInterventionController
 {
     Task<InterventionToggleResult> ActivateAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken = default);
 
     Task<InterventionToggleResult> ToggleAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken = default);
 
     Task CloseAllAsync(CancellationToken cancellationToken = default);

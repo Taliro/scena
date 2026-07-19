@@ -1,9 +1,9 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Interventions.Runtime.Matching;
-using Scena.Desktop.WorkflowExecution.Matching;
-using Scena.Workflows.Identity;
-using Scena.Workflows.Matching;
-using Scena.Workflows.Programs;
+using Scena.Desktop.WorkspaceExecution.Matching;
+using Scena.Workspaces.Identity;
+using Scena.Workspaces.Matching;
+using Scena.Workspaces.Programs;
 
 namespace Scena.Desktop.Tests.Interventions.Runtime;
 

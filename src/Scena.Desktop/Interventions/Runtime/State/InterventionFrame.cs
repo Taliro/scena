@@ -1,8 +1,8 @@
-using Scena.Workflows.Identity;
+using Scena.Workspaces.Identity;
 
 namespace Scena.Desktop.Interventions.Runtime.State;
 
 internal sealed record InterventionFrame(
-    WorkflowRoleId RoleId,
+    WorkspaceRoleId RoleId,
     string Handle,
     string? PreviousHandle);

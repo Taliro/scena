@@ -1,5 +1,5 @@
 using Scena.AgentControl.Snapshots;
-using Scena.Workflows.Placement;
+using Scena.Workspaces.Placement;
 
 namespace Scena.Desktop.AdaptiveTracking.Model;
 

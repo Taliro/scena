@@ -1,5 +1,5 @@
 using Microsoft.UI.Xaml;
-using Scena.Workflows.Interventions;
+using Scena.Workspaces.Interventions;
 
 namespace Scena.Desktop.Interventions.Hotkeys;
 

@@ -2,16 +2,16 @@ using System.Diagnostics.CodeAnalysis;
 using Scena.Desktop.Interventions.Runtime;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Status;
-using Scena.Desktop.Workspace;
-using Scena.Workflows.Identity;
-using Scena.Workflows.Model;
+using Scena.Desktop.Workspaces;
+using Scena.Workspaces.Identity;
+using Scena.Workspaces.Model;
 
 namespace Scena.Desktop.Interventions.Coordination;
 
 public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposable
 {
     private readonly IInterventionController _controller;
-    private readonly WorkflowWorkspaceViewModel _workspace;
+    private readonly WorkspaceViewModel _workspace;
     private readonly ShellStatusViewModel _status;
     private readonly ITextLocalizer _text;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -19,7 +19,7 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
 
     public InterventionCoordinator(
         IInterventionController controller,
-        WorkflowWorkspaceViewModel workspace,
+        WorkspaceViewModel workspace,
         ShellStatusViewModel status,
         ITextLocalizer text)
     {
@@ -27,22 +27,22 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
         _workspace = workspace;
         _status = status;
         _text = text;
-        _workspace.ActiveWorkflowChanged += OnActiveWorkflowChanged;
+        _workspace.ActiveWorkspaceChanged += OnActiveWorkspaceChanged;
     }
 
-    public async Task ToggleAsync(WorkflowRole role, CancellationToken cancellationToken = default)
+    public async Task ToggleAsync(WorkspaceRole role, CancellationToken cancellationToken = default)
     {
         await ExecuteAsync(role, _controller.ToggleAsync, cancellationToken);
     }
 
-    public async Task ActivateAsync(WorkflowRole role, CancellationToken cancellationToken = default)
+    public async Task ActivateAsync(WorkspaceRole role, CancellationToken cancellationToken = default)
     {
         await ExecuteAsync(role, _controller.ActivateAsync, cancellationToken);
     }
 
     private async Task ExecuteAsync(
-        WorkflowRole role,
-        Func<WorkflowRole, CancellationToken, Task<InterventionToggleResult>> action,
+        WorkspaceRole role,
+        Func<WorkspaceRole, CancellationToken, Task<InterventionToggleResult>> action,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(role);
@@ -84,14 +84,14 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
             return;
         }
 
-        _workspace.ActiveWorkflowChanged -= OnActiveWorkflowChanged;
+        _workspace.ActiveWorkspaceChanged -= OnActiveWorkspaceChanged;
         _gate.Dispose();
         _disposed = true;
         GC.SuppressFinalize(this);
     }
 
     [SuppressMessage("Reliability", "CA2012:Use ValueTasks correctly", Justification = "The event boundary intentionally observes the asynchronous operation in its own handler.")]
-    private async void OnActiveWorkflowChanged(Workflow workflow)
+    private async void OnActiveWorkspaceChanged(Workspace workspace)
     {
         try
         {
@@ -111,10 +111,10 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
         }
     }
 
-    private void EnsureActive(WorkflowRoleId roleId)
+    private void EnsureActive(WorkspaceRoleId roleId)
     {
-        if (_workspace.ActiveWorkflow is not { } activeWorkflow ||
-            !activeWorkflow.Roles.Any(role => role.Id == roleId && role.IsIntervention))
+        if (_workspace.ActiveWorkspace is not { } activeWorkspace ||
+            !activeWorkspace.Roles.Any(role => role.Id == roleId && role.IsIntervention))
         {
             throw new InvalidOperationException(_text["InterventionNotActive"]);
         }

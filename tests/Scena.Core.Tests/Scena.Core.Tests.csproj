@@ -15,7 +15,7 @@
     <ProjectReference Include="../../src/Scena.AgentControl/Scena.AgentControl.csproj" />
     <ProjectReference Include="../../src/Scena.Layouts/Scena.Layouts.csproj" />
     <ProjectReference Include="../../src/Scena.Scenes/Scena.Scenes.csproj" />
-    <ProjectReference Include="../../src/Scena.Workflows/Scena.Workflows.csproj" />
+    <ProjectReference Include="../../src/Scena.Workspaces/Scena.Workspaces.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../src/Scena.Desktop/Interventions/Hotkeys/Mapping/IShortcutKeyMapper.cs"

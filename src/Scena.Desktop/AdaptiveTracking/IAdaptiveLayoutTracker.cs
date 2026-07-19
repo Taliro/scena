@@ -1,8 +1,8 @@
-using Scena.Desktop.WorkflowExecution.Planning;
+using Scena.Desktop.WorkspaceExecution.Planning;
 
 namespace Scena.Desktop.AdaptiveTracking;
 
 public interface IAdaptiveLayoutTracker : IDisposable
 {
-    void Update(IReadOnlyList<WorkflowMoveTarget> appliedTargets);
+    void Update(IReadOnlyList<WorkspaceMoveTarget> appliedTargets);
 }

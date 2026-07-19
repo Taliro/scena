@@ -9,7 +9,7 @@ or animation is applied while a divider is dragged.
 ```xml
 <layoutEditor:AdaptiveSplitEditor
     Monitor="{x:Bind ViewModel.SplitMonitor, Mode=OneWay}"
-    PaneTemplate="{StaticResource WorkflowPaneTemplate}"
+    PaneTemplate="{StaticResource WorkspacePaneTemplate}"
     DividerThickness="8"
     LayoutChanged="OnSplitLayoutChanged" />
 ```
@@ -24,7 +24,7 @@ or animation is applied while a divider is dragged.
   clamping as well as the requested and applied deltas.
 - `LayoutChangedCallback` is the code-behind-free equivalent of the event.
 
-`IWorkflowSplitMonitorFactory.Create(workflow, monitor, slot)` orders the roles
+`IWorkspaceSplitMonitorFactory.Create(workspace, monitor, slot)` orders the roles
 from their `PlacementPreference`, normalizes their weights, maps every
-`WorkflowRoleId` to a stable `RoleId`, and creates the view model consumed by the
+`WorkspaceRoleId` to a stable `RoleId`, and creates the view model consumed by the
 control.

@@ -2,12 +2,12 @@
 
 `Run-UiSmoke.ps1` drives the real unpackaged WinUI 3 executable through
 Windows UI Automation. It checks the custom title/logo, primary commands,
-settings, workflow creation and configuration, adaptive split resizing,
-palette dismissal, real workflow application, shared desktop resizing,
+settings, workspace creation and configuration, adaptive split resizing,
+palette dismissal, real workspace application, shared desktop resizing,
 configurable interventions, close-to-tray behavior, and the tray Quit
 lifecycle.
 
-The desktop portion applies an isolated workflow containing a uniquely titled
+The desktop portion applies an isolated workspace containing a uniquely titled
 Command Prompt and PowerShell window. It verifies that Scena places them side
 by side, drags their real shared boundary, and checks that the neighbouring
 window adapts while the group's outside edge stays fixed. It then sends the
@@ -19,7 +19,7 @@ The harness is intentionally isolated:
 
 - it refuses to start when a `Scena` or `scena-agent` process already
   exists and never terminates those pre-existing processes;
-- it backs up and restores `%LOCALAPPDATA%\Scena\workflows.json` byte-for-byte;
+- it backs up and restores `%LOCALAPPDATA%\Scena\workspaces.json` byte-for-byte;
 - it backs up and restores the `Scena` value under
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`;
 - emergency cleanup targets only the desktop PID launched by the test and its

@@ -4,9 +4,9 @@ using Scena.Desktop.Interventions.Coordination;
 using Scena.Desktop.Interventions.Hotkeys;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Status;
-using Scena.Desktop.Workspace;
-using Scena.Workflows.Interventions;
-using Scena.Workflows.Model;
+using Scena.Desktop.Workspaces;
+using Scena.Workspaces.Interventions;
+using Scena.Workspaces.Model;
 
 namespace Scena.Desktop.Shell.ShortcutRouting;
 
@@ -17,7 +17,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
 
     private readonly IGlobalHotkeyRegistry _registry;
     private readonly IInterventionCoordinator _interventions;
-    private readonly WorkflowWorkspaceViewModel _workspace;
+    private readonly WorkspaceViewModel _workspace;
     private readonly ShellStatusViewModel _status;
     private readonly ITextLocalizer _text;
     private readonly Dictionary<KeyboardShortcut, Func<Task>> _actions = [];
@@ -29,7 +29,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
     public GlobalShortcutCoordinator(
         IGlobalHotkeyRegistry registry,
         IInterventionCoordinator interventions,
-        WorkflowWorkspaceViewModel workspace,
+        WorkspaceViewModel workspace,
         ShellStatusViewModel status,
         ITextLocalizer text)
     {
@@ -38,7 +38,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
         _workspace = workspace;
         _status = status;
         _text = text;
-        _workspace.ActiveWorkflowChanged += OnActiveWorkspaceChanged;
+        _workspace.ActiveWorkspaceChanged += OnActiveWorkspaceChanged;
         _registry.HotkeyFired += OnHotkeyFired;
     }
 
@@ -94,7 +94,7 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
             return;
         }
 
-        _workspace.ActiveWorkflowChanged -= OnActiveWorkspaceChanged;
+        _workspace.ActiveWorkspaceChanged -= OnActiveWorkspaceChanged;
         _registry.HotkeyFired -= OnHotkeyFired;
         _actions.Clear();
         _openSwitcherAsync = null;
@@ -102,9 +102,9 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
         GC.SuppressFinalize(this);
     }
 
-    private void OnActiveWorkspaceChanged(Workflow workflow)
+    private void OnActiveWorkspaceChanged(Workspace workspace)
     {
-        _ = workflow;
+        _ = workspace;
         try
         {
             RefreshRegistrations();
@@ -140,14 +140,14 @@ public sealed class GlobalShortcutCoordinator : IGlobalShortcutCoordinator, IDis
             Add(SwitcherShortcut, _openSwitcherAsync);
         }
 
-        foreach (WorkflowTabViewModel tab in _workspace.Workflows.Where(tab => tab.Workflow.Shortcut is not null))
+        foreach (WorkspaceTabViewModel tab in _workspace.Workspaces.Where(tab => tab.Workspace.Shortcut is not null))
         {
-            AddUserAction(tab.Workflow.Shortcut!, () => tab.SelectCommand.ExecuteAsync(null));
+            AddUserAction(tab.Workspace.Shortcut!, () => tab.SelectCommand.ExecuteAsync(null));
         }
 
-        if (_workspace.ActiveWorkflow is { } activeWorkflow)
+        if (_workspace.ActiveWorkspace is { } activeWorkspace)
         {
-            foreach (WorkflowRole role in activeWorkflow.Roles.Where(role => role.Intervention is not null))
+            foreach (WorkspaceRole role in activeWorkspace.Roles.Where(role => role.Intervention is not null))
             {
                 AddUserAction(role.Intervention!.Shortcut, () => _interventions.ToggleAsync(role));
             }

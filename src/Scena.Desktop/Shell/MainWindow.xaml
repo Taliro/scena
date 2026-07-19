@@ -9,9 +9,9 @@
     xmlns:monitorDiscovery="using:Scena.Desktop.Discovery.Monitors"
     xmlns:layoutEditor="using:Scena.Desktop.LayoutEditor.Controls"
     xmlns:layoutViewModels="using:Scena.Desktop.LayoutEditor.ViewModels"
-    xmlns:layoutDesign="using:Scena.Desktop.Workspace.LayoutDesign"
-    xmlns:workspace="using:Scena.Desktop.Workspace"
-    xmlns:editing="using:Scena.Desktop.Workspace.Editing"
+    xmlns:layoutDesign="using:Scena.Desktop.Workspaces.LayoutDesign"
+    xmlns:workspace="using:Scena.Desktop.Workspaces"
+    xmlns:editing="using:Scena.Desktop.Workspaces.Editing"
     mc:Ignorable="d"
     Title="Scena">
 
@@ -55,12 +55,12 @@
                 VerticalAlignment="Center"
                 Orientation="Horizontal"
                 Spacing="6">
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Workspace.Workflows, Mode=OneWay}">
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Workspace.Workspaces, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <StackLayout Orientation="Horizontal" Spacing="4" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="workspace:WorkflowTabViewModel">
+                        <DataTemplate x:DataType="workspace:WorkspaceTabViewModel">
                             <ToggleButton
                                 MinWidth="96"
                                 Padding="14,6"
@@ -76,7 +76,7 @@
                     Height="32"
                     Padding="0"
                     AutomationProperties.Name="{StaticResource CreateWorkspaceAutomation}"
-                    Click="OnCreateWorkflowClick"
+                    Click="OnCreateWorkspaceClick"
                     CornerRadius="4"
                     Style="{StaticResource AccentButtonStyle}">
                     <SymbolIcon Symbol="Add" />
@@ -121,7 +121,7 @@
                     <TextBlock
                         FontSize="28"
                         FontWeight="SemiBold"
-                        Text="{x:Bind ViewModel.Workspace.ActiveWorkflowName, Mode=OneWay}" />
+                        Text="{x:Bind ViewModel.Workspace.ActiveWorkspaceName, Mode=OneWay}" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Text="{x:Bind ViewModel.Workspace.Summary, Mode=OneWay}" />
@@ -137,7 +137,7 @@
                     <Button
                         Padding="12,6"
                         AutomationProperties.Name="{StaticResource ApplyWorkspaceAutomation}"
-                        Click="OnApplyWorkflowClick"
+                        Click="OnApplyWorkspaceClick"
                         CornerRadius="4"
                         Style="{StaticResource AccentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
@@ -148,7 +148,7 @@
                     <Button
                         Padding="12,6"
                         AutomationProperties.Name="{StaticResource EditWorkspaceAutomation}"
-                        Click="OnEditWorkflowClick"
+                        Click="OnEditWorkspaceClick"
                         CornerRadius="4">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <SymbolIcon Symbol="Edit" />
@@ -173,7 +173,7 @@
                                 <StackLayout Orientation="Horizontal" Spacing="16" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="layoutDesign:WorkflowMonitorPreviewViewModel">
+                                <DataTemplate x:DataType="layoutDesign:WorkspaceMonitorPreviewViewModel">
                                     <Border
                                         Width="360"
                                         Height="250"
@@ -196,7 +196,7 @@
                                             <ContentControl
                                                 Grid.Row="1"
                                                 Style="{StaticResource ScenaInsetSurfaceStyle}">
-                                                <layoutEditor:WorkflowMonitorPreview
+                                                <layoutEditor:WorkspaceMonitorPreview
                                                     IsInteractive="False"
                                                     Preview="{x:Bind}" />
                                             </ContentControl>
@@ -223,7 +223,7 @@
                                 <StackLayout Orientation="Horizontal" Spacing="12" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="workspace:WorkflowInterventionViewModel">
+                                <DataTemplate x:DataType="workspace:WorkspaceInterventionViewModel">
                                     <Border
                                         MinWidth="220"
                                         Padding="14"
@@ -286,7 +286,7 @@
                             Text="{StaticResource ShortcutCtrlSpace}" />
                     </StackPanel>
                 </Button>
-                <Button Click="OnEditWorkflowClick" CornerRadius="4">
+                <Button Click="OnEditWorkspaceClick" CornerRadius="4">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                         <SymbolIcon Symbol="Edit" />
                         <TextBlock Text="{StaticResource AppsAndInterventions}" />
@@ -528,7 +528,7 @@
                                 <StackLayout Orientation="Horizontal" Spacing="16" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="layoutDesign:WorkflowMonitorPreviewViewModel">
+                                <DataTemplate x:DataType="layoutDesign:WorkspaceMonitorPreviewViewModel">
                                     <Border
                                         Width="350"
                                         Height="270"
@@ -551,7 +551,7 @@
                                             <ContentControl
                                                 Grid.Row="1"
                                                 Style="{StaticResource ScenaInsetSurfaceStyle}">
-                                                <layoutEditor:WorkflowMonitorPreview
+                                                <layoutEditor:WorkspaceMonitorPreview
                                                     IsInteractive="True"
                                                     Preview="{x:Bind}"
                                                     RoleSelected="OnMonitorPreviewRoleSelected" />
@@ -587,7 +587,7 @@
                                     <StackLayout Orientation="Horizontal" Spacing="10" />
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="editing:WorkflowRoleEditorViewModel">
+                                    <DataTemplate x:DataType="editing:WorkspaceRoleEditorViewModel">
                                         <Button
                                             MinWidth="190"
                                             Padding="12"
@@ -827,13 +827,13 @@
             <Grid>
                 <Button
                     HorizontalAlignment="Left"
-                    Click="OnDeleteWorkflowClick"
+                    Click="OnDeleteWorkspaceClick"
                     Content="{StaticResource DeleteWorkspace}" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                    <Button Click="OnCancelWorkflowClick" Content="{StaticResource Cancel}" />
+                    <Button Click="OnCancelWorkspaceClick" Content="{StaticResource Cancel}" />
                     <Button
                         AutomationProperties.Name="{StaticResource SaveWorkspaceAutomation}"
-                        Click="OnSaveWorkflowClick"
+                        Click="OnSaveWorkspaceClick"
                         Content="{StaticResource Save}"
                         Style="{StaticResource AccentButtonStyle}" />
                 </StackPanel>

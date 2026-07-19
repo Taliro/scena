@@ -12,9 +12,9 @@ using Scena.Desktop.Shell.Shortcuts;
 using Scena.Desktop.Shell.ShortcutRouting;
 using Scena.Desktop.Shell.Switcher;
 using Scena.Desktop.Shell.Windowing;
-using Scena.Desktop.Workspace;
-using Scena.Desktop.Workspace.DragDrop;
-using Scena.Desktop.Workspace.Editing;
+using Scena.Desktop.Workspaces;
+using Scena.Desktop.Workspaces.DragDrop;
+using Scena.Desktop.Workspaces.Editing;
 using Scena.Layouts.Presets;
 using Scena.Layouts.Split.Resizing;
 
@@ -28,7 +28,7 @@ public sealed partial class MainWindow : Window
     private readonly IGlobalShortcutCoordinator _globalShortcuts;
     private readonly IWorkspaceSwitcher _workspaceSwitcher;
     private readonly ISplitResizeStrategy _splitResizeStrategy;
-    private readonly IWorkflowDragDropService _workflowDragDropService;
+    private readonly IWorkspaceDragDropService _workspaceDragDropService;
     private readonly ITextLocalizer _text;
 
     public MainWindow(
@@ -40,7 +40,7 @@ public sealed partial class MainWindow : Window
         IGlobalShortcutCoordinator globalShortcuts,
         IWorkspaceSwitcher workspaceSwitcher,
         ISplitResizeStrategy splitResizeStrategy,
-        IWorkflowDragDropService workflowDragDropService,
+        IWorkspaceDragDropService workspaceDragDropService,
         ITextLocalizer text)
     {
         ViewModel = viewModel;
@@ -50,7 +50,7 @@ public sealed partial class MainWindow : Window
         _globalShortcuts = globalShortcuts;
         _workspaceSwitcher = workspaceSwitcher;
         _splitResizeStrategy = splitResizeStrategy;
-        _workflowDragDropService = workflowDragDropService;
+        _workspaceDragDropService = workspaceDragDropService;
         _text = text;
         InitializeComponent();
         Root.DataContext = ViewModel;
@@ -122,7 +122,7 @@ public sealed partial class MainWindow : Window
         ViewModel.Settings.Close();
     }
 
-    private async void OnCreateWorkflowClick(object sender, RoutedEventArgs args)
+    private async void OnCreateWorkspaceClick(object sender, RoutedEventArgs args)
     {
         await RunGuardedAsync(async () =>
         {
@@ -137,7 +137,7 @@ public sealed partial class MainWindow : Window
         ((AdaptiveSplitEditor)sender).ResizeStrategy = _splitResizeStrategy;
     }
 
-    private async void OnEditWorkflowClick(object sender, RoutedEventArgs args)
+    private async void OnEditWorkspaceClick(object sender, RoutedEventArgs args)
     {
         ViewModel.Palette.Close();
         await RunGuardedAsync(async () =>
@@ -148,14 +148,14 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    private async void OnApplyWorkflowClick(object sender, RoutedEventArgs args)
+    private async void OnApplyWorkspaceClick(object sender, RoutedEventArgs args)
     {
-        await RunGuardedAsync(() => ViewModel.Execution.ApplyAsync(ViewModel.Workspace.ActiveWorkflow));
+        await RunGuardedAsync(() => ViewModel.Execution.ApplyAsync(ViewModel.Workspace.ActiveWorkspace));
     }
 
     private void OnRoleMoveUpClick(object sender, RoutedEventArgs args)
     {
-        if (sender is FrameworkElement { DataContext: WorkflowRoleEditorViewModel role })
+        if (sender is FrameworkElement { DataContext: WorkspaceRoleEditorViewModel role })
         {
             ViewModel.Workspace.Editor.Move(role, -1);
         }
@@ -163,7 +163,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRoleMoveDownClick(object sender, RoutedEventArgs args)
     {
-        if (sender is FrameworkElement { DataContext: WorkflowRoleEditorViewModel role })
+        if (sender is FrameworkElement { DataContext: WorkspaceRoleEditorViewModel role })
         {
             ViewModel.Workspace.Editor.Move(role, 1);
         }
@@ -171,7 +171,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRoleRemoveClick(object sender, RoutedEventArgs args)
     {
-        if (sender is FrameworkElement { DataContext: WorkflowRoleEditorViewModel role })
+        if (sender is FrameworkElement { DataContext: WorkspaceRoleEditorViewModel role })
         {
             ViewModel.Workspace.Editor.Remove(role);
         }
@@ -181,14 +181,14 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = args;
-        if (ViewModel.EditorInteraction.SelectedRole is WorkflowRoleEditorViewModel role)
+        if (ViewModel.EditorInteraction.SelectedRole is WorkspaceRoleEditorViewModel role)
         {
             ViewModel.Workspace.Editor.Remove(role);
             ViewModel.EditorInteraction.SelectRole(null);
         }
     }
 
-    private void OnMonitorPreviewRoleSelected(object? sender, WorkflowRoleSelectedEventArgs args)
+    private void OnMonitorPreviewRoleSelected(object? sender, WorkspaceRoleSelectedEventArgs args)
     {
         _ = sender;
         ViewModel.EditorInteraction.SelectRole(args.Role);
@@ -255,7 +255,7 @@ public sealed partial class MainWindow : Window
     {
         _ = args;
         if (sender is not FrameworkElement { Tag: string preset } ||
-            ViewModel.EditorInteraction.SelectedRole is not WorkflowRoleEditorViewModel role ||
+            ViewModel.EditorInteraction.SelectedRole is not WorkspaceRoleEditorViewModel role ||
             !Enum.TryParse(preset, ignoreCase: true, out LayoutPresetKind layoutPreset))
         {
             return;
@@ -268,7 +268,7 @@ public sealed partial class MainWindow : Window
     {
         _ = args;
         if (sender is FrameworkElement element &&
-            (element.Tag as WorkflowRoleEditorViewModel ?? element.DataContext as WorkflowRoleEditorViewModel) is { } role)
+            (element.Tag as WorkspaceRoleEditorViewModel ?? element.DataContext as WorkspaceRoleEditorViewModel) is { } role)
         {
             ViewModel.EditorInteraction.SelectRole(role);
         }
@@ -345,22 +345,22 @@ public sealed partial class MainWindow : Window
         _ = sender;
         if (args.Items.FirstOrDefault() is ObservedWindowViewModel window)
         {
-            _workflowDragDropService.StartObservedWindow(args.Data, window);
+            _workspaceDragDropService.StartObservedWindow(args.Data, window);
         }
     }
 
-    private void OnWorkflowRoleDragStarting(UIElement sender, DragStartingEventArgs args)
+    private void OnWorkspaceRoleDragStarting(UIElement sender, DragStartingEventArgs args)
     {
-        if (sender is FrameworkElement { DataContext: WorkflowRoleEditorViewModel role })
+        if (sender is FrameworkElement { DataContext: WorkspaceRoleEditorViewModel role })
         {
-            _workflowDragDropService.StartWorkflowRole(args.Data, role);
+            _workspaceDragDropService.StartWorkspaceRole(args.Data, role);
         }
     }
 
-    private void OnWorkflowDragOver(object sender, DragEventArgs args)
+    private void OnWorkspaceDragOver(object sender, DragEventArgs args)
     {
         _ = sender;
-        if (_workflowDragDropService.CanDrop(args.DataView))
+        if (_workspaceDragDropService.CanDrop(args.DataView))
         {
             args.AcceptedOperation = args.DataView.RequestedOperation;
         args.DragUIOverride.Caption = _text["DragWorkspaceCaption"];
@@ -368,25 +368,25 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnWorkflowRoleDrop(object sender, DragEventArgs args)
+    private void OnWorkspaceRoleDrop(object sender, DragEventArgs args)
     {
-        if (sender is FrameworkElement { DataContext: WorkflowRoleEditorViewModel beforeRole })
+        if (sender is FrameworkElement { DataContext: WorkspaceRoleEditorViewModel beforeRole })
         {
-            CompleteWorkflowDrop(args, beforeRole);
+            CompleteWorkspaceDrop(args, beforeRole);
         }
     }
 
-    private void OnWorkflowDropAtEnd(object sender, DragEventArgs args)
+    private void OnWorkspaceDropAtEnd(object sender, DragEventArgs args)
     {
         _ = sender;
-        CompleteWorkflowDrop(args, null);
+        CompleteWorkspaceDrop(args, null);
     }
 
-    private void CompleteWorkflowDrop(
+    private void CompleteWorkspaceDrop(
         DragEventArgs args,
-        WorkflowRoleEditorViewModel? beforeRole)
+        WorkspaceRoleEditorViewModel? beforeRole)
     {
-        bool changed = _workflowDragDropService.Drop(
+        bool changed = _workspaceDragDropService.Drop(
             args.DataView,
             ViewModel.Workspace.Editor,
             beforeRole);
@@ -408,7 +408,7 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    private async void OnDeleteWorkflowClick(object sender, RoutedEventArgs args)
+    private async void OnDeleteWorkspaceClick(object sender, RoutedEventArgs args)
     {
         await RunGuardedAsync(async () =>
         {
@@ -417,13 +417,13 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    private void OnCancelWorkflowClick(object sender, RoutedEventArgs args)
+    private void OnCancelWorkspaceClick(object sender, RoutedEventArgs args)
     {
         ViewModel.Workspace.CancelEditor();
         ResetEditorInteraction();
     }
 
-    private async void OnSaveWorkflowClick(object sender, RoutedEventArgs args)
+    private async void OnSaveWorkspaceClick(object sender, RoutedEventArgs args)
     {
         _ = args;
         if (sender is not Button saveButton)

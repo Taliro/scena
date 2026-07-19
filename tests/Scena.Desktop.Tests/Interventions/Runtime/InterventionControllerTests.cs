@@ -2,23 +2,23 @@ using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Interventions.Runtime;
 using Scena.Desktop.Interventions.Runtime.Matching;
 using Scena.Desktop.Tests.Interventions.Runtime.Fakes;
-using Scena.Desktop.Tests.WorkflowExecution.Fakes;
-using Scena.Desktop.WorkflowExecution.Matching;
-using Scena.Workflows.Identity;
-using Scena.Workflows.Interventions;
-using Scena.Workflows.Model;
-using Scena.Workflows.Naming;
-using Scena.Workflows.Placement;
-using Scena.Workflows.Programs;
+using Scena.Desktop.Tests.WorkspaceExecution.Fakes;
+using Scena.Desktop.WorkspaceExecution.Matching;
+using Scena.Workspaces.Identity;
+using Scena.Workspaces.Interventions;
+using Scena.Workspaces.Model;
+using Scena.Workspaces.Naming;
+using Scena.Workspaces.Placement;
+using Scena.Workspaces.Programs;
 
 namespace Scena.Desktop.Tests.Interventions.Runtime;
 
 public sealed class InterventionControllerTests
 {
     [Fact]
-    public async Task RejectsAPersistentWorkflowRole()
+    public async Task RejectsAPersistentWorkspaceRole()
     {
-        WorkflowRole role = PersistentRole("Notes", @"C:\Apps\Notes.exe");
+        WorkspaceRole role = PersistentRole("Notes", @"C:\Apps\Notes.exe");
         RecordingWindowControls controls = new("base");
         using InterventionController controller = CreateController(
             new SequenceDesktopSnapshotReader(Snapshot()),
@@ -31,7 +31,7 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task TogglesAHiddenInterventionAndRestoresTheExactPreviousWindow()
     {
-        WorkflowRole role = InterventionRole("Teams", @"C:\Apps\Teams.exe", "T");
+        WorkspaceRole role = InterventionRole("Teams", @"C:\Apps\Teams.exe", "T");
         SequenceDesktopSnapshotReader reader = new(Snapshot(Window("teams", role.Program.ExecutablePath!)));
         RecordingWindowControls controls = new("editor");
         using InterventionController controller = CreateController(
@@ -55,7 +55,7 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task ActivatingAnOpenInterventionSelectsItWithoutHidingIt()
     {
-        WorkflowRole role = InterventionRole("Teams", @"C:\Apps\Teams.exe", "T");
+        WorkspaceRole role = InterventionRole("Teams", @"C:\Apps\Teams.exe", "T");
         RecordingWindowControls controls = new("editor");
         using InterventionController controller = CreateController(
             new SequenceDesktopSnapshotReader(Snapshot(Window("teams", role.Program.ExecutablePath!))),
@@ -75,9 +75,9 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task TogglingADeeperRoleUnwindsTheNestedStackThroughThatRole()
     {
-        WorkflowRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
-        WorkflowRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
-        WorkflowRole third = InterventionRole("Third", @"C:\Apps\Third.exe", "3");
+        WorkspaceRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
+        WorkspaceRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
+        WorkspaceRole third = InterventionRole("Third", @"C:\Apps\Third.exe", "3");
         DesktopSnapshot snapshot = Snapshot(
             Window("first", first.Program.ExecutablePath!),
             Window("second", second.Program.ExecutablePath!),
@@ -104,7 +104,7 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task LaunchesAndPollsWhenNoMatchingWindowExistsYet()
     {
-        WorkflowRole role = InterventionRole("Obsidian", @"C:\Apps\Obsidian.exe", "O");
+        WorkspaceRole role = InterventionRole("Obsidian", @"C:\Apps\Obsidian.exe", "O");
         SequenceDesktopSnapshotReader reader = new(
             Snapshot(),
             Snapshot(Window("obsidian", role.Program.ExecutablePath!)));
@@ -122,7 +122,7 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task ClearsAStaleCachedHandleAndResolvesTheRoleOnceMore()
     {
-        WorkflowRole role = InterventionRole("Explorer", @"C:\Windows\explorer.exe", "E");
+        WorkspaceRole role = InterventionRole("Explorer", @"C:\Windows\explorer.exe", "E");
         SequenceDesktopSnapshotReader reader = new(
             Snapshot(Window("old", role.Program.ExecutablePath!)),
             Snapshot(Window("new", role.Program.ExecutablePath!)));
@@ -145,8 +145,8 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task CloseAllUnwindsEveryIntervention()
     {
-        WorkflowRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
-        WorkflowRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
+        WorkspaceRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
+        WorkspaceRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
         DesktopSnapshot snapshot = Snapshot(
             Window("first", first.Program.ExecutablePath!),
             Window("second", second.Program.ExecutablePath!));
@@ -167,8 +167,8 @@ public sealed class InterventionControllerTests
     [Fact]
     public async Task RestoreAllMakesEveryCachedInterventionReachableBeforeShutdown()
     {
-        WorkflowRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
-        WorkflowRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
+        WorkspaceRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");
+        WorkspaceRole second = InterventionRole("Second", @"C:\Apps\Second.exe", "2");
         RecordingWindowControls controls = new("editor");
         using InterventionController controller = CreateController(
             new SequenceDesktopSnapshotReader(Snapshot(
@@ -199,14 +199,14 @@ public sealed class InterventionControllerTests
             launcher,
             new InterventionWindowMatchStrategy(new ProgramWindowMatchStrategy()));
 
-    private static WorkflowRole InterventionRole(string name, string executablePath, string key) =>
+    private static WorkspaceRole InterventionRole(string name, string executablePath, string key) =>
         PersistentRole(name, executablePath)
             .AsIntervention(new KeyboardShortcut(ShortcutModifiers.Control, key));
 
-    private static WorkflowRole PersistentRole(string name, string executablePath) =>
+    private static WorkspaceRole PersistentRole(string name, string executablePath) =>
         new(
-            WorkflowRoleId.New(),
-            new WorkflowRoleName(name),
+            WorkspaceRoleId.New(),
+            new WorkspaceRoleName(name),
             new ProgramReference(new ProgramId($"program-{name}"), name, executablePath, ProgramOrigin.Installed),
             new PlacementPreference(
                 MonitorTarget.Primary,

@@ -3,23 +3,23 @@ using Scena.Desktop.Palette;
 using Scena.Desktop.Settings;
 using Scena.Desktop.Shell.Execution;
 using Scena.Desktop.Shell.Status;
-using Scena.Desktop.Workspace;
-using Scena.Desktop.Workspace.Interaction;
+using Scena.Desktop.Workspaces;
+using Scena.Desktop.Workspaces.Interaction;
 
 namespace Scena.Desktop.Shell;
 
 public sealed class SceneShellViewModel(
-    WorkflowWorkspaceViewModel workspace,
+    WorkspaceViewModel workspace,
     ObservedWindowsViewModel discovery,
     CommandPaletteViewModel palette,
     SettingsViewModel settings,
-    WorkflowExecutionViewModel execution,
+    WorkspaceExecutionViewModel execution,
     ShellStatusViewModel status,
-    WorkflowEditorInteractionViewModel editorInteraction)
+    WorkspaceEditorInteractionViewModel editorInteraction)
 {
     private bool _initialized;
 
-    public WorkflowWorkspaceViewModel Workspace { get; } = workspace;
+    public WorkspaceViewModel Workspace { get; } = workspace;
 
     public ObservedWindowsViewModel Discovery { get; } = discovery;
 
@@ -27,11 +27,11 @@ public sealed class SceneShellViewModel(
 
     public SettingsViewModel Settings { get; } = settings;
 
-    public WorkflowExecutionViewModel Execution { get; } = execution;
+    public WorkspaceExecutionViewModel Execution { get; } = execution;
 
     public ShellStatusViewModel Status { get; } = status;
 
-    public WorkflowEditorInteractionViewModel EditorInteraction { get; } = editorInteraction;
+    public WorkspaceEditorInteractionViewModel EditorInteraction { get; } = editorInteraction;
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {

@@ -5,7 +5,7 @@ using Scena.Desktop.AdaptiveTracking.Model;
 using Scena.Desktop.AdaptiveTracking.Positioning;
 using Scena.Desktop.AdaptiveTracking.Resizing;
 using Scena.Desktop.AdaptiveTracking.Scheduling;
-using Scena.Desktop.WorkflowExecution.Planning;
+using Scena.Desktop.WorkspaceExecution.Planning;
 
 namespace Scena.Desktop.AdaptiveTracking;
 
@@ -40,7 +40,7 @@ public sealed class AdaptiveLayoutTracker : IAdaptiveLayoutTracker
         _updateScheduler.UpdateReady += OnScheduledWindowLocationChanged;
     }
 
-    public void Update(IReadOnlyList<WorkflowMoveTarget> appliedTargets)
+    public void Update(IReadOnlyList<WorkspaceMoveTarget> appliedTargets)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentNullException.ThrowIfNull(appliedTargets);

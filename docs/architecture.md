@@ -3,7 +3,7 @@
 ## Principles
 
 Scena follows a feature-oriented architecture and a DDD business model.
-Directories describe a concrete capability (`Workflows`, `Interventions`,
+Directories describe a concrete capability (`Workspaces`, `Interventions`,
 `AdaptiveTracking`, `Tray`, and so on) instead of a generic technical layer.
 
 The following rules are verified automatically:
@@ -22,8 +22,8 @@ flowchart LR
     App["App.xaml.cs"] --> Root["ScenaCompositionRoot"]
     Root --> UI["WinUI 3 Shell and Workspace"]
     Root --> Features["Tray, Settings, Palette, and Interventions"]
-    Root --> Execution["WorkflowExecution and AdaptiveTracking"]
-    UI --> Workflows["Scena.Workflows"]
+    Root --> Execution["WorkspaceExecution and AdaptiveTracking"]
+    UI --> Workspaces["Scena.Workspaces"]
     Execution --> Layouts["Scena.Layouts"]
     Execution --> Control["Scena.AgentControl"]
     Features --> Control
@@ -44,8 +44,8 @@ adapters. They do not leak into the business model.
 
 ## Workspace model
 
-`Workflow` is the persistent aggregate root. It owns a stable identity, a name,
-and a collection of roles. Each `WorkflowRole` combines:
+`Workspace` is the persistent aggregate root. It owns a stable identity, a name,
+and a collection of roles. Each `WorkspaceRole` combines:
 
 - a `ProgramReference` with a launch target and executable path;
 - optional Win32 class and title-fragment criteria;
@@ -58,8 +58,8 @@ Only a program captured from an observed window may tolerate a stale title when
 there is exactly one candidate. A criterion configured for a new instance
 remains strict.
 
-`JsonWorkflowRepository` serializes a versioned document to
-`%LOCALAPPDATA%\Scena\workflows.json`. `AtomicFileWorkflowDocumentStore`
+`JsonWorkspaceRepository` serializes a versioned document to
+`%LOCALAPPDATA%\Scena\workspaces.json`. `AtomicFileWorkspaceDocumentStore`
 replaces the file atomically to prevent partially written documents. The
 interface creates, edits, and deletes these aggregates without a hard-coded
 application list.
@@ -83,7 +83,7 @@ A program can be added in two ways:
 1. select an already observed window to prefill its criteria;
 2. select an executable `.exe` file directly.
 
-The editor also supports drag and drop. `WorkflowDragDropService` translates
+The editor also supports drag and drop. `WorkspaceDragDropService` translates
 drag data into editing actions: copying an observed window, moving a role before
 an existing role, or moving it to the end of the workspace. Move buttons remain
 available as a keyboard-accessible alternative.
@@ -101,9 +101,9 @@ and free-form grids are outside the current scope.
 
 ```mermaid
 sequenceDiagram
-    participant UI as WorkflowExecutionViewModel
-    participant Resolver as PollingWorkflowWindowResolver
-    participant Planner as WorkflowExecutionPlanner
+    participant UI as WorkspaceExecutionViewModel
+    participant Resolver as PollingWorkspaceWindowResolver
+    participant Planner as WorkspaceExecutionPlanner
     participant Client as Scena.AgentControl
     participant Agent as Rust agent
     participant Tracker as AdaptiveLayoutTracker

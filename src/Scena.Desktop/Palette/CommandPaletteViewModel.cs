@@ -5,15 +5,15 @@ using Scena.Desktop.Diagnostics.Logging;
 using Scena.Desktop.Interventions.Coordination;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Windowing;
-using Scena.Desktop.Workspace;
-using Scena.Workflows.Model;
+using Scena.Desktop.Workspaces;
+using Scena.Workspaces.Model;
 
 namespace Scena.Desktop.Palette;
 
 public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
 {
     private readonly IObservedWindowSource _windowSource;
-    private readonly WorkflowWorkspaceViewModel _workspace;
+    private readonly WorkspaceViewModel _workspace;
     private readonly IInterventionCoordinator _interventionCoordinator;
     private readonly IWindowCursorPositioner _cursorPositioner;
     private readonly ITextLocalizer _text;
@@ -26,7 +26,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
 
     public CommandPaletteViewModel(
         IObservedWindowSource windowSource,
-        WorkflowWorkspaceViewModel workspace,
+        WorkspaceViewModel workspace,
         IInterventionCoordinator interventionCoordinator,
         IWindowCursorPositioner cursorPositioner,
         ITextLocalizer text,
@@ -41,7 +41,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         _log = log;
         _activity = activity;
         _windowSource.WindowActivated += OnWindowActivated;
-        _workspace.ActiveWorkflowChanged += OnActiveWorkflowChanged;
+        _workspace.ActiveWorkspaceChanged += OnActiveWorkspaceChanged;
     }
 
     public ObservableCollection<PaletteItemViewModel> Results { get; } = [];
@@ -146,7 +146,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _windowSource.WindowActivated -= OnWindowActivated;
-        _workspace.ActiveWorkflowChanged -= OnActiveWorkflowChanged;
+        _workspace.ActiveWorkspaceChanged -= OnActiveWorkspaceChanged;
         GC.SuppressFinalize(this);
     }
 
@@ -174,9 +174,9 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         Close();
     }
 
-    private void OnActiveWorkflowChanged(Workflow workflow)
+    private void OnActiveWorkspaceChanged(Workspace workspace)
     {
-        _ = workflow;
+        _ = workspace;
         if (IsOpen)
         {
             ApplyFilter();
@@ -185,16 +185,16 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
 
     private IEnumerable<PaletteItemViewModel> CreateItems()
     {
-        foreach (WorkflowTabViewModel workflow in _workspace.Workflows)
+        foreach (WorkspaceTabViewModel workspace in _workspace.Workspaces)
         {
             yield return new PaletteItemViewModel(
-                workflow.Name,
+                workspace.Name,
                 _text["PaletteWorkspace"],
                 string.Empty,
                 () => ExecuteItemAndCloseAsync(
                     "Select workspace from quick search",
-                    workflow.Name,
-                    () => workflow.SelectCommand.ExecuteAsync(null)));
+                    workspace.Name,
+                    () => workspace.SelectCommand.ExecuteAsync(null)));
         }
 
         foreach (ObservedWindowViewModel window in _windowSource.AvailableWindows)
@@ -210,7 +210,7 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
                 window.Icon);
         }
 
-        foreach (WorkflowInterventionViewModel intervention in _workspace.Interventions)
+        foreach (WorkspaceInterventionViewModel intervention in _workspace.Interventions)
         {
             yield return new PaletteItemViewModel(
                 intervention.Name,

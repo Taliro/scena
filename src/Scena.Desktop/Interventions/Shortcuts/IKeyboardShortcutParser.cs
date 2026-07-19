@@ -1,4 +1,4 @@
-using Scena.Workflows.Interventions;
+using Scena.Workspaces.Interventions;
 
 namespace Scena.Desktop.Interventions.Shortcuts;
 

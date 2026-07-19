@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
-using Scena.Workflows.Matching;
-using Scena.Workflows.Programs;
+using Scena.Workspaces.Matching;
+using Scena.Workspaces.Programs;
 
 namespace Scena.Desktop.Discovery;
 

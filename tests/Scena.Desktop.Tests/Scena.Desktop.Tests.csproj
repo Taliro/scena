@@ -16,7 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Scena.AgentControl/Scena.AgentControl.csproj" />
     <ProjectReference Include="../../src/Scena.Layouts/Scena.Layouts.csproj" />
-    <ProjectReference Include="../../src/Scena.Workflows/Scena.Workflows.csproj" />
+    <ProjectReference Include="../../src/Scena.Workspaces/Scena.Workspaces.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../src/Scena.Desktop/Programs/Launching/*.cs"
@@ -33,8 +33,8 @@
              LinkBase="DesktopSource/Interventions/Runtime" />
     <Compile Include="../../src/Scena.Desktop/AdaptiveTracking/**/*.cs"
              LinkBase="DesktopSource/AdaptiveTracking" />
-    <Compile Include="../../src/Scena.Desktop/WorkflowExecution/**/*.cs"
-             LinkBase="DesktopSource/WorkflowExecution" />
+    <Compile Include="../../src/Scena.Desktop/WorkspaceExecution/**/*.cs"
+             LinkBase="DesktopSource/WorkspaceExecution" />
     <Compile Include="../../src/Scena.Desktop/Discovery/IObservedWindowSource.cs"
              Link="DesktopSource/Discovery/IObservedWindowSource.cs" />
     <Compile Include="../../src/Scena.Desktop/Localization/ITextLocalizer.cs"
@@ -53,15 +53,15 @@
              LinkBase="DesktopSource/Discovery/Monitors" />
     <Compile Include="../../src/Scena.Desktop/Interventions/Shortcuts/*.cs"
              LinkBase="DesktopSource/Interventions/Shortcuts" />
-    <Compile Include="../../src/Scena.Desktop/Workspace/Editing/*.cs"
+    <Compile Include="../../src/Scena.Desktop/Workspaces/Editing/*.cs"
              LinkBase="DesktopSource/Workspace/Editing" />
-    <Compile Include="../../src/Scena.Desktop/Workspace/LayoutPresets/*.cs"
+    <Compile Include="../../src/Scena.Desktop/Workspaces/LayoutPresets/*.cs"
              LinkBase="DesktopSource/Workspace/LayoutPresets" />
-    <Compile Include="../../src/Scena.Desktop/Workspace/Interaction/*.cs"
+    <Compile Include="../../src/Scena.Desktop/Workspaces/Interaction/*.cs"
              LinkBase="DesktopSource/Workspace/Interaction" />
-    <Compile Include="../../src/Scena.Desktop/Workspace/WorkflowTabViewModel.cs"
-             Link="DesktopSource/Workspace/WorkflowTabViewModel.cs" />
-    <Compile Include="../../src/Scena.Desktop/Workspace/Catalog/*.cs"
+    <Compile Include="../../src/Scena.Desktop/Workspaces/WorkspaceTabViewModel.cs"
+             Link="DesktopSource/Workspace/WorkspaceTabViewModel.cs" />
+    <Compile Include="../../src/Scena.Desktop/Workspaces/Catalog/*.cs"
              LinkBase="DesktopSource/Workspace/Catalog" />
   </ItemGroup>
 </Project>

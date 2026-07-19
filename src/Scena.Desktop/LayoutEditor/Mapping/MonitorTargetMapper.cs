@@ -1,5 +1,5 @@
 using Scena.Layouts.Model;
-using Scena.Workflows.Placement;
+using Scena.Workspaces.Placement;
 
 namespace Scena.Desktop.LayoutEditor.Mapping;
 

@@ -4,7 +4,7 @@
     <Project Path="src/Scena.Desktop/Scena.Desktop.csproj" />
     <Project Path="src/Scena.Layouts/Scena.Layouts.csproj" />
     <Project Path="src/Scena.Scenes/Scena.Scenes.csproj" />
-    <Project Path="src/Scena.Workflows/Scena.Workflows.csproj" />
+    <Project Path="src/Scena.Workspaces/Scena.Workspaces.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Scena.Core.Tests/Scena.Core.Tests.csproj" />

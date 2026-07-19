@@ -1,8 +1,8 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.AdaptiveTracking.Grouping;
 using Scena.Desktop.AdaptiveTracking.Model;
-using Scena.Desktop.WorkflowExecution.Planning;
-using Scena.Workflows.Placement;
+using Scena.Desktop.WorkspaceExecution.Planning;
+using Scena.Workspaces.Placement;
 
 namespace Scena.Desktop.Tests.AdaptiveTracking;
 
@@ -13,7 +13,7 @@ public sealed class GeometricAdaptiveWindowGroupStrategyTests
     [Fact]
     public void InfersAnOrderedHorizontalGroupOfNContiguousPanes()
     {
-        WorkflowMoveTarget[] targets =
+        WorkspaceMoveTarget[] targets =
         [
             Target("0x3", new WindowBounds(700, 20, 300, 600)),
             Target("0x1", new WindowBounds(0, 20, 400, 600)),
@@ -30,7 +30,7 @@ public sealed class GeometricAdaptiveWindowGroupStrategyTests
     [Fact]
     public void InfersVerticalGroupsWithoutJoiningSeparatedRuns()
     {
-        WorkflowMoveTarget[] targets =
+        WorkspaceMoveTarget[] targets =
         [
             Target("0x1", new WindowBounds(10, 0, 500, 300)),
             Target("0x2", new WindowBounds(10, 300, 500, 500)),
@@ -59,6 +59,6 @@ public sealed class GeometricAdaptiveWindowGroupStrategyTests
         Assert.Empty(groups);
     }
 
-    private static WorkflowMoveTarget Target(string handle, WindowBounds bounds) =>
+    private static WorkspaceMoveTarget Target(string handle, WindowBounds bounds) =>
         new(handle, bounds, handle);
 }

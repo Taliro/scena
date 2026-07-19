@@ -17,7 +17,7 @@ low-latency Win32 operations are delegated to a Rust agent.
 - application-specific state capture strategies: File Explorer workspaces store
   and reopen the captured filesystem directory instead of opening Explorer Home;
 - versioned JSON persistence with atomic writes to
-  `%LOCALAPPDATA%\Scena\workflows.json`;
+  `%LOCALAPPDATA%\Scena\workspaces.json`;
 - per-monitor horizontal or vertical layouts with any number of panes and a
   configurable relative size for each role;
 - resizing adjacent panes with a divider in the editor;
@@ -183,7 +183,7 @@ for remote sessions that cannot automate the native notification-area menu.
 
 | Module | Responsibility |
 |---|---|
-| `Scena.Workflows` | Workspace aggregate, programs, matching criteria, placements, interventions, and JSON persistence |
+| `Scena.Workspaces` | Workspace aggregate, programs, matching criteria, placements, interventions, and JSON persistence |
 | `Scena.Layouts` | Normalized geometry and proportional split strategies |
 | `Scena.Scenes` | Reusable role identifiers and primitives used by the layout engine |
 | `Scena.Agent` | Win32 adapters and native Rust IPC server |

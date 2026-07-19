@@ -252,8 +252,8 @@ public static class ScenaUiSmokeNative
 '@
 
 $script:ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$script:WorkflowPath = Join-Path $env:LOCALAPPDATA 'Scena\workflows.json'
-$script:WorkflowDirectory = Split-Path -Parent $script:WorkflowPath
+$script:WorkspacePath = Join-Path $env:LOCALAPPDATA 'Scena\workspaces.json'
+$script:WorkspaceDirectory = Split-Path -Parent $script:WorkspacePath
 $script:RegistryPath = 'Software\Microsoft\Windows\CurrentVersion\Run'
 $script:RegistryValueName = 'Scena'
 $script:DesktopProcess = $null
@@ -263,9 +263,9 @@ $script:OwnedAuxiliaryProcessIds = @()
 $script:OwnedAuxiliaryWindowHandles = @()
 $script:AuxiliaryProcessNames = @('cmd', 'powershell', 'notepad', 'conhost', 'OpenConsole', 'WindowsTerminal')
 $script:ConsoleHostProcessNames = @('conhost', 'OpenConsole', 'WindowsTerminal')
-$script:WorkflowBackupPath = $null
-$script:WorkflowExisted = $false
-$script:WorkflowDirectoryExisted = $false
+$script:WorkspaceBackupPath = $null
+$script:WorkspaceExisted = $false
+$script:WorkspaceDirectoryExisted = $false
 $script:FixtureDirectory = $null
 $script:FixtureToken = $null
 $script:EditorWindowTitle = $null
@@ -603,13 +603,13 @@ function Restore-RunValue {
 }
 
 function Backup-UserState {
-    $script:WorkflowDirectoryExisted = Test-Path -LiteralPath $script:WorkflowDirectory -PathType Container
-    $script:WorkflowExisted = Test-Path -LiteralPath $script:WorkflowPath -PathType Leaf
+    $script:WorkspaceDirectoryExisted = Test-Path -LiteralPath $script:WorkspaceDirectory -PathType Container
+    $script:WorkspaceExisted = Test-Path -LiteralPath $script:WorkspacePath -PathType Leaf
     $backupDirectory = Join-Path ([IO.Path]::GetTempPath()) ('Scena.UiSmoke.' + [Guid]::NewGuid().ToString('N'))
     [IO.Directory]::CreateDirectory($backupDirectory) | Out-Null
-    $script:WorkflowBackupPath = Join-Path $backupDirectory 'workflows.json'
-    if ($script:WorkflowExisted) {
-        [IO.File]::Copy($script:WorkflowPath, $script:WorkflowBackupPath, $true)
+    $script:WorkspaceBackupPath = Join-Path $backupDirectory 'workspaces.json'
+    if ($script:WorkspaceExisted) {
+        [IO.File]::Copy($script:WorkspacePath, $script:WorkspaceBackupPath, $true)
     }
 
     $script:RunValueBackup = Get-RunValueBackup
@@ -625,22 +625,22 @@ function Restore-UserState {
         Restore-RunValue $script:RunValueBackup
     }
 
-    if ($script:WorkflowExisted) {
-        [IO.Directory]::CreateDirectory($script:WorkflowDirectory) | Out-Null
-        [IO.File]::Copy($script:WorkflowBackupPath, $script:WorkflowPath, $true)
+    if ($script:WorkspaceExisted) {
+        [IO.Directory]::CreateDirectory($script:WorkspaceDirectory) | Out-Null
+        [IO.File]::Copy($script:WorkspaceBackupPath, $script:WorkspacePath, $true)
     }
-    elseif (Test-Path -LiteralPath $script:WorkflowPath -PathType Leaf) {
-        Remove-Item -LiteralPath $script:WorkflowPath -Force
-    }
-
-    if (-not $script:WorkflowDirectoryExisted -and
-        (Test-Path -LiteralPath $script:WorkflowDirectory -PathType Container) -and
-        -not (Get-ChildItem -LiteralPath $script:WorkflowDirectory -Force | Select-Object -First 1)) {
-        Remove-Item -LiteralPath $script:WorkflowDirectory -Force
+    elseif (Test-Path -LiteralPath $script:WorkspacePath -PathType Leaf) {
+        Remove-Item -LiteralPath $script:WorkspacePath -Force
     }
 
-    if ($null -ne $script:WorkflowBackupPath) {
-        $backupDirectory = Split-Path -Parent $script:WorkflowBackupPath
+    if (-not $script:WorkspaceDirectoryExisted -and
+        (Test-Path -LiteralPath $script:WorkspaceDirectory -PathType Container) -and
+        -not (Get-ChildItem -LiteralPath $script:WorkspaceDirectory -Force | Select-Object -First 1)) {
+        Remove-Item -LiteralPath $script:WorkspaceDirectory -Force
+    }
+
+    if ($null -ne $script:WorkspaceBackupPath) {
+        $backupDirectory = Split-Path -Parent $script:WorkspaceBackupPath
         if (Test-Path -LiteralPath $backupDirectory -PathType Container) {
             Remove-Item -LiteralPath $backupDirectory -Recurse -Force
         }
@@ -652,8 +652,8 @@ function Restore-UserState {
     }
 }
 
-function Write-SmokeWorkflowFixture {
-    [IO.Directory]::CreateDirectory($script:WorkflowDirectory) | Out-Null
+function Write-SmokeWorkspaceFixture {
+    [IO.Directory]::CreateDirectory($script:WorkspaceDirectory) | Out-Null
     $system32 = Join-Path $env:SystemRoot 'System32'
     $powerShell = Join-Path $system32 'WindowsPowerShell\v1.0\powershell.exe'
     $commandPrompt = Join-Path $system32 'cmd.exe'
@@ -701,7 +701,7 @@ pause ^>nul
 
     $document = [ordered]@{
         schemaVersion = 1
-        workflows = @(
+        workspaces = @(
             [ordered]@{
                 id = '8b353a30-80f1-41b7-ae0f-7ad60060803f'
                 name = 'UI Smoke Workspace'
@@ -787,7 +787,7 @@ pause ^>nul
     }
 
     $json = $document | ConvertTo-Json -Depth 12
-    [IO.File]::WriteAllText($script:WorkflowPath, $json + [Environment]::NewLine, $utf8)
+    [IO.File]::WriteAllText($script:WorkspacePath, $json + [Environment]::NewLine, $utf8)
 }
 
 function Resolve-ScenaExecutable {
@@ -984,7 +984,7 @@ try {
     $resolvedExecutable = Resolve-ScenaExecutable
     Assert-Scena (Test-Path -LiteralPath $resolvedExecutable -PathType Leaf) 'The unpackaged Scena executable exists'
     Backup-UserState
-    Write-SmokeWorkflowFixture
+    Write-SmokeWorkspaceFixture
     Start-Process -FilePath $script:DragSourceLauncher -WorkingDirectory $script:FixtureDirectory | Out-Null
     $dragSourceWindow = Wait-ForObject -Probe {
         Get-TestWindowState -TitleFragment $script:DragSourceWindowTitle
@@ -1146,8 +1146,8 @@ try {
     Assert-Scena ([bool]$editorClosedAfterSave) 'Saving closes the workspace editor'
     $persistedDroppedRole = Wait-ForObject -Probe {
         try {
-            $savedWorkflows = Get-Content -LiteralPath $script:WorkflowPath -Raw | ConvertFrom-Json
-            $savedFixture = $savedWorkflows.workflows | Where-Object { $_.id -eq '8b353a30-80f1-41b7-ae0f-7ad60060803f' }
+            $savedWorkspaces = Get-Content -LiteralPath $script:WorkspacePath -Raw | ConvertFrom-Json
+            $savedFixture = $savedWorkspaces.workspaces | Where-Object { $_.id -eq '8b353a30-80f1-41b7-ae0f-7ad60060803f' }
             $savedRoleCount = @($savedFixture.roles).Count
             if ($null -ne $savedFixture -and $savedRoleCount -gt $rolesBeforeDrop) { $true } else { $null }
         }
@@ -1158,11 +1158,11 @@ try {
     Assert-Scena ([bool]$persistedDroppedRole) 'Choosing a monitor and saving persists the application in the workspace document'
     $createButton = Find-UiaByName -Root $mainWindow -Name $createName -ControlType ([System.Windows.Automation.ControlType]::Button)
     Invoke-Uia $createButton
-    $newWorkflowEditor = Wait-ForObject -Probe { Find-UiaByName -Root $mainWindow -Name 'Ajouter une application' }
-    Assert-Scena ($null -ne $newWorkflowEditor) 'Creating a workspace opens an editable, user-owned workspace'
-    $deleteWorkflow = Find-UiaByName -Root $mainWindow -Name 'Supprimer le workspace' -ControlType ([System.Windows.Automation.ControlType]::Button)
-    Assert-Scena ($null -ne $deleteWorkflow) 'A user-created workspace exposes its delete command'
-    Invoke-Uia $deleteWorkflow
+    $newWorkspaceEditor = Wait-ForObject -Probe { Find-UiaByName -Root $mainWindow -Name 'Ajouter une application' }
+    Assert-Scena ($null -ne $newWorkspaceEditor) 'Creating a workspace opens an editable, user-owned workspace'
+    $deleteWorkspace = Find-UiaByName -Root $mainWindow -Name 'Supprimer le workspace' -ControlType ([System.Windows.Automation.ControlType]::Button)
+    Assert-Scena ($null -ne $deleteWorkspace) 'A user-created workspace exposes its delete command'
+    Invoke-Uia $deleteWorkspace
     $editorClosedAfterDelete = Wait-ForObject -Probe {
         $candidate = Find-UiaByName -Root $mainWindow -Name 'Ajouter une application' -VisibleOnly $false
         if (-not (Test-UiaVisible $candidate)) { $true } else { $null }
@@ -1204,8 +1204,8 @@ try {
     $terminalWindow = Wait-ForObject -TimeoutMilliseconds 10000 -Probe {
         Get-TestWindowState -TitleFragment $script:TerminalWindowTitle
     }
-    Assert-Scena ($null -ne $editorWindow) 'Applying the workflow launches its uniquely identified Command Prompt'
-    Assert-Scena ($null -ne $terminalWindow) 'Applying the workflow launches its uniquely identified PowerShell'
+    Assert-Scena ($null -ne $editorWindow) 'Applying the workspace launches its uniquely identified Command Prompt'
+    Assert-Scena ($null -ne $terminalWindow) 'Applying the workspace launches its uniquely identified PowerShell'
     Register-TestAuxiliaryWindow -WindowState $editorWindow -ExpectedProcessName 'cmd'
     Register-TestAuxiliaryWindow -WindowState $terminalWindow -ExpectedProcessName 'powershell'
 
@@ -1232,7 +1232,7 @@ try {
         [Math]::Abs(
             $appliedLayout.Editor.Rectangle.Width - $appliedLayout.Terminal.Rectangle.Width) -le
         [Math]::Max(60, $combinedWidth * 0.15)) `
-        'Equal workflow weights produce two comparably sized desktop panes'
+        'Equal workspace weights produce two comparably sized desktop panes'
 
     $beforeEditor = $appliedLayout.Editor.Rectangle
     $beforeTerminal = $appliedLayout.Terminal.Rectangle
@@ -1388,7 +1388,7 @@ finally {
     try {
         Restore-UserState
         if ($null -ne $script:RunValueBackup) {
-            Write-Host '[CLEANUP] User workflows and startup registry state restored.' -ForegroundColor Cyan
+            Write-Host '[CLEANUP] User workspaces and startup registry state restored.' -ForegroundColor Cyan
         }
     }
     catch {

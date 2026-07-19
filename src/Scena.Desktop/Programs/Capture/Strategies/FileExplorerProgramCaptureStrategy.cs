@@ -1,6 +1,6 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Programs.Capture.Shell;
-using Scena.Workflows.Programs;
+using Scena.Workspaces.Programs;
 
 namespace Scena.Desktop.Programs.Capture.Strategies;
 

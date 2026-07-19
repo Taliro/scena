@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Scena.Desktop.Interventions.Hotkeys.Interop;
 using Scena.Desktop.Interventions.Hotkeys.Mapping;
-using Scena.Workflows.Interventions;
+using Scena.Workspaces.Interventions;
 
 namespace Scena.Desktop.Interventions.Hotkeys;
 

@@ -1,13 +1,13 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.AdaptiveTracking.Model;
-using Scena.Desktop.WorkflowExecution.Planning;
-using Scena.Workflows.Placement;
+using Scena.Desktop.WorkspaceExecution.Planning;
+using Scena.Workspaces.Placement;
 
 namespace Scena.Desktop.AdaptiveTracking.Grouping;
 
 public sealed class GeometricAdaptiveWindowGroupStrategy : IAdaptiveWindowGroupStrategy
 {
-    public IReadOnlyList<AdaptiveWindowGroup> Infer(IReadOnlyList<WorkflowMoveTarget> appliedTargets)
+    public IReadOnlyList<AdaptiveWindowGroup> Infer(IReadOnlyList<WorkspaceMoveTarget> appliedTargets)
     {
         ArgumentNullException.ThrowIfNull(appliedTargets);
 

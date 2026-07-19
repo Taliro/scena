@@ -5,8 +5,8 @@ using Scena.AgentControl.Snapshots;
 using Scena.Desktop.Interventions.Runtime.State;
 using Scena.Desktop.Interventions.Runtime.Matching;
 using Scena.Desktop.Programs.Launching;
-using Scena.Workflows.Identity;
-using Scena.Workflows.Model;
+using Scena.Workspaces.Identity;
+using Scena.Workspaces.Model;
 
 namespace Scena.Desktop.Interventions.Runtime;
 
@@ -20,12 +20,12 @@ public sealed class InterventionController(
     private const int MaximumPollAttempts = 200;
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
-    private readonly Dictionary<WorkflowRoleId, string> _hiddenHandles = [];
+    private readonly Dictionary<WorkspaceRoleId, string> _hiddenHandles = [];
     private readonly List<InterventionFrame> _stack = [];
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public async Task<InterventionToggleResult> ActivateAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken = default)
     {
         EnsureIntervention(role);
@@ -59,7 +59,7 @@ public sealed class InterventionController(
     }
 
     public async Task<InterventionToggleResult> ToggleAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken = default)
     {
         EnsureIntervention(role);
@@ -137,10 +137,10 @@ public sealed class InterventionController(
         GC.SuppressFinalize(this);
     }
 
-    private static InterventionToggleResult Opened(WorkflowRoleId roleId, string handle) =>
+    private static InterventionToggleResult Opened(WorkspaceRoleId roleId, string handle) =>
         new(roleId, InterventionToggleOutcome.Opened, handle);
 
-    private static void EnsureIntervention(WorkflowRole role)
+    private static void EnsureIntervention(WorkspaceRole role)
     {
         ArgumentNullException.ThrowIfNull(role);
         if (!role.IsIntervention)
@@ -152,7 +152,7 @@ public sealed class InterventionController(
     }
 
     private async Task<InterventionToggleResult> OpenAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken)
     {
         WindowActivation? cachedActivation = await TryActivateCachedAsync(
@@ -183,7 +183,7 @@ public sealed class InterventionController(
         return Opened(role.Id, activation.Handle);
     }
 
-    private void Push(WorkflowRoleId roleId, WindowActivation activation)
+    private void Push(WorkspaceRoleId roleId, WindowActivation activation)
     {
         string? previousHandle = string.Equals(
             activation.PreviousHandle,
@@ -195,7 +195,7 @@ public sealed class InterventionController(
     }
 
     private async Task<WindowActivation?> TryActivateCachedAsync(
-        WorkflowRoleId roleId,
+        WorkspaceRoleId roleId,
         CancellationToken cancellationToken)
     {
         if (!_hiddenHandles.TryGetValue(roleId, out string? handle))
@@ -217,7 +217,7 @@ public sealed class InterventionController(
     }
 
     private async Task<WindowSnapshot?> ResolveWindowAsync(
-        WorkflowRole role,
+        WorkspaceRole role,
         CancellationToken cancellationToken)
     {
         DesktopSnapshot snapshot = await snapshotReader
@@ -258,7 +258,7 @@ public sealed class InterventionController(
         return null;
     }
 
-    private WindowSnapshot? FindMatch(WorkflowRole role, DesktopSnapshot snapshot)
+    private WindowSnapshot? FindMatch(WorkspaceRole role, DesktopSnapshot snapshot)
     {
         HashSet<string> excludedHandles = _stack
             .Select(frame => frame.Handle)

@@ -10,7 +10,7 @@ using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.ShortcutRouting;
 using Scena.Desktop.Shell;
 using Scena.Desktop.Tray;
-using Scena.Desktop.WorkflowExecution.Transitions;
+using Scena.Desktop.WorkspaceExecution.Transitions;
 
 namespace Scena.Desktop;
 

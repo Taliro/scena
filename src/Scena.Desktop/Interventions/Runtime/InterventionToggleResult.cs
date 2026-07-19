@@ -1,8 +1,8 @@
-using Scena.Workflows.Identity;
+using Scena.Workspaces.Identity;
 
 namespace Scena.Desktop.Interventions.Runtime;
 
 public sealed record InterventionToggleResult(
-    WorkflowRoleId RoleId,
+    WorkspaceRoleId RoleId,
     InterventionToggleOutcome Outcome,
     string? Handle);

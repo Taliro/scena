@@ -1,7 +1,7 @@
 using Scena.AgentControl.Snapshots;
 using Scena.Desktop.AdaptiveTracking.Model;
 using Scena.Desktop.AdaptiveTracking.Resizing;
-using Scena.Workflows.Placement;
+using Scena.Workspaces.Placement;
 
 namespace Scena.Desktop.Tests.AdaptiveTracking;
 

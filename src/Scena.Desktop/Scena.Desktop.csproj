@@ -28,7 +28,7 @@
     <ProjectReference Include="../Scena.AgentControl/Scena.AgentControl.csproj" />
     <ProjectReference Include="../Scena.Layouts/Scena.Layouts.csproj" />
     <ProjectReference Include="../Scena.Scenes/Scena.Scenes.csproj" />
-    <ProjectReference Include="../Scena.Workflows/Scena.Workflows.csproj" />
+    <ProjectReference Include="../Scena.Workspaces/Scena.Workspaces.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Brand\ScenaLogo.svg">

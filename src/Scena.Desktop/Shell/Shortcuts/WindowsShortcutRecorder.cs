@@ -1,7 +1,7 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Input;
 using Scena.Desktop.Interventions.Hotkeys.Mapping;
-using Scena.Workflows.Interventions;
+using Scena.Workspaces.Interventions;
 using Windows.System;
 using Windows.UI.Core;
 

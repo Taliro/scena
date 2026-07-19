@@ -3,7 +3,8 @@
 #endif
 
 #define AppName "Scena"
-#define AppExecutable "Scena.Desktop.exe"
+#define AppExecutable "Scena.exe"
+#define LegacyAppExecutable "Scena.Desktop.exe"
 #define AgentExecutable "scena-agent.exe"
 
 [Setup]
@@ -39,6 +40,12 @@ Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDesc
 [Files]
 Source: "..\artifacts\publish\Scena-win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+Type: files; Name: "{app}\Scena.Desktop.exe"
+Type: files; Name: "{app}\Scena.Desktop.dll"
+Type: files; Name: "{app}\Scena.Desktop.deps.json"
+Type: files; Name: "{app}\Scena.Desktop.runtimeconfig.json"
+
 [Icons]
 Name: "{group}\Scena"; Filename: "{app}\{#AppExecutable}"; WorkingDir: "{app}"
 Name: "{autodesktop}\Scena"; Filename: "{app}\{#AppExecutable}"; WorkingDir: "{app}"; Tasks: desktopicon
@@ -71,6 +78,7 @@ end;
 procedure StopScena;
 begin
   StopProcessTree('{#AppExecutable}');
+  StopProcessTree('{#LegacyAppExecutable}');
   StopProcessTree('{#AgentExecutable}');
 end;
 

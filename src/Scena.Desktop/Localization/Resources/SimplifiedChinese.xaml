@@ -65,7 +65,8 @@
     <x:String x:Key="RelativeSizeHeader">行或列中的相对大小</x:String>
     <x:String x:Key="CustomShortcut">自定义快捷键</x:String>
     <x:String x:Key="InterventionShortcutAutomation">设置临时窗口快捷键</x:String>
-    <x:String x:Key="WindowClassHeader">窗口类</x:String>
+    <x:String x:Key="LaunchTargetHeader">已捕获的启动目标</x:String>
+    <x:String x:Key="WindowClassHeader">窗口类（Win32 标识符）</x:String>
     <x:String x:Key="OptionalPlaceholder">可选</x:String>
     <x:String x:Key="TitleContainsHeader">标题包含</x:String>
     <x:String x:Key="StableTextPlaceholder">项目或文档中的固定文字</x:String>

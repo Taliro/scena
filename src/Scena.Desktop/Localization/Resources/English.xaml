@@ -65,7 +65,8 @@
     <x:String x:Key="RelativeSizeHeader">Relative size in rows or columns</x:String>
     <x:String x:Key="CustomShortcut">Custom shortcut</x:String>
     <x:String x:Key="InterventionShortcutAutomation">Set intervention shortcut</x:String>
-    <x:String x:Key="WindowClassHeader">Window class</x:String>
+    <x:String x:Key="LaunchTargetHeader">Captured launch target</x:String>
+    <x:String x:Key="WindowClassHeader">Window class (Win32 identifier)</x:String>
     <x:String x:Key="OptionalPlaceholder">Optional</x:String>
     <x:String x:Key="TitleContainsHeader">Title contains</x:String>
     <x:String x:Key="StableTextPlaceholder">Stable project or document text</x:String>

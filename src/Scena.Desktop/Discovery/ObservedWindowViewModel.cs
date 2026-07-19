@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
+using Scena.Workflows.Matching;
+using Scena.Workflows.Programs;
 
 namespace Scena.Desktop.Discovery;
 
@@ -11,7 +13,10 @@ public sealed class ObservedWindowViewModel
         string executablePath,
         uint processId,
         Func<string, Task> activateAsync,
-        object? icon = null)
+        object? icon = null,
+        string? launchTarget = null,
+        ProgramLaunchKind launchKind = ProgramLaunchKind.Executable,
+        WindowMatchCriteria? windowMatch = null)
     {
         Handle = handle;
         Title = title;
@@ -19,6 +24,9 @@ public sealed class ObservedWindowViewModel
         ExecutablePath = executablePath;
         ProcessId = processId;
         ProcessName = Path.GetFileNameWithoutExtension(executablePath);
+        LaunchTarget = string.IsNullOrWhiteSpace(launchTarget) ? executablePath : launchTarget;
+        LaunchKind = launchKind;
+        WindowMatch = windowMatch ?? CreateWindowMatch(className, title);
         string identity = string.IsNullOrWhiteSpace(ProcessName) ? className : ProcessName;
         Subtitle = string.IsNullOrWhiteSpace(identity) ? $"PID {processId}" : $"{identity} · PID {processId}";
         ActivateCommand = new AsyncRelayCommand(() => activateAsync(Handle));
@@ -37,9 +45,20 @@ public sealed class ObservedWindowViewModel
 
     public string ProcessName { get; }
 
+    public string LaunchTarget { get; }
+
+    public ProgramLaunchKind LaunchKind { get; }
+
+    public WindowMatchCriteria? WindowMatch { get; }
+
     public string Subtitle { get; }
 
     public IAsyncRelayCommand ActivateCommand { get; }
 
     public object? Icon { get; }
+
+    private static WindowMatchCriteria? CreateWindowMatch(string className, string title) =>
+        string.IsNullOrWhiteSpace(className) && string.IsNullOrWhiteSpace(title)
+            ? null
+            : new WindowMatchCriteria(className, title);
 }

@@ -1,94 +1,103 @@
-# Architecture de Scena
+# Scena architecture
 
-## Principes
+## Principles
 
-Scena suit une architecture orientée fonctionnalités et un modèle métier DDD.
-Les dossiers décrivent un besoin concret (`Workflows`, `Interventions`,
-`AdaptiveTracking`, `Tray`, etc.) plutôt qu’une couche technique générique.
+Scena follows a feature-oriented architecture and a DDD business model.
+Directories describe a concrete capability (`Workflows`, `Interventions`,
+`AdaptiveTracking`, `Tray`, and so on) instead of a generic technical layer.
 
-Les règles suivantes sont vérifiées automatiquement :
+The following rules are verified automatically:
 
-- une classe ou un type porte une seule responsabilité ;
-- les comportements variables sont derrière des contrats et des stratégies ;
-- les dépendances concrètes sont injectées au composition root ;
-- cinq types de premier niveau au maximum directement dans un dossier ;
-- aucun dossier nommé `Application`, `Domain` ou `Infrastructure` ;
-- les modèles métier ne dépendent ni de WinUI 3 ni de Win32.
+- each class or type has one responsibility;
+- variable behaviors are hidden behind contracts and strategies;
+- concrete dependencies are injected at the composition root;
+- no more than five top-level types live directly in one directory;
+- no directory is named `Application`, `Domain`, or `Infrastructure`;
+- business models depend on neither WinUI 3 nor Win32.
 
-## Assemblage
+## Composition
 
 ```mermaid
 flowchart LR
     App["App.xaml.cs"] --> Root["ScenaCompositionRoot"]
-    Root --> UI["Shell et Workspace WinUI 3"]
-    Root --> Features["Tray, Settings, Palette et Interventions"]
-    Root --> Execution["WorkflowExecution et AdaptiveTracking"]
+    Root --> UI["WinUI 3 Shell and Workspace"]
+    Root --> Features["Tray, Settings, Palette, and Interventions"]
+    Root --> Execution["WorkflowExecution and AdaptiveTracking"]
     UI --> Workflows["Scena.Workflows"]
     Execution --> Layouts["Scena.Layouts"]
     Execution --> Control["Scena.AgentControl"]
     Features --> Control
-    Control --> Pipe["Named pipe JSONL v1"]
+    Control --> Pipe["JSONL named pipe v1"]
     Pipe --> Agent["Scena.Agent Rust"]
-    Agent --> Win32["Fenêtres et moniteurs Win32"]
+    Agent --> Win32["Win32 windows and monitors"]
 ```
 
-`ScenaCompositionRoot` est le point d’assemblage C#. Il associe les interfaces
-aux implémentations et construit la fenêtre principale. `bootstrap.rs` remplit
-le même rôle côté Rust : codec, répartiteur de commandes, handlers et
-adaptateurs Win32 y sont assemblés derrière des ports étroits.
+`ScenaCompositionRoot` is the C# assembly point. It binds interfaces to
+implementations and builds the main window. `bootstrap.rs` serves the same
+purpose on the Rust side: the codec, command dispatcher, handlers, and Win32
+adapters are composed there behind narrow ports.
 
-L’interface reste en WinUI 3. Les capacités absentes de WinUI 3 — tray natif,
-`RegisterHotKey`, `SetWinEventHook` et positionnement batch — sont isolées dans
-des adaptateurs Win32 C# ou Rust. Elles ne remontent pas dans le modèle métier.
+The interface remains entirely in WinUI 3. Capabilities that WinUI 3 does not
+provide—native notification-area integration, `RegisterHotKey`,
+`SetWinEventHook`, and batch positioning—are isolated in C# or Rust Win32
+adapters. They do not leak into the business model.
 
-## Modèle de workflow
+## Workspace model
 
-`Workflow` est l’agrégat racine persistant. Il possède une identité stable, un
-nom et une collection de rôles. Chaque `WorkflowRole` associe :
+`Workflow` is the persistent aggregate root. It owns a stable identity, a name,
+and a collection of roles. Each `WorkflowRole` combines:
 
-- un `ProgramReference` avec cible de lancement et chemin d’exécutable ;
-- des critères optionnels de classe Win32 et de fragment de titre ;
-- un moniteur logique, un ordre, une orientation et un poids de placement ;
-- éventuellement des paramètres d’intervention et un raccourci clavier.
+- a `ProgramReference` with a launch target and executable path;
+- optional Win32 class and title-fragment criteria;
+- a logical monitor, order, orientation, and placement weight;
+- optional intervention settings and a keyboard shortcut.
 
-Les identités de programme sont uniques par rôle. Deux rôles peuvent donc
-cibler deux fenêtres différentes du même exécutable. Le matching privilégie les
-critères précis ; seul un programme capturé depuis une fenêtre observée peut
-tolérer un titre devenu obsolète lorsqu'il n'existe qu'un candidat. Un critère
-configuré pour une nouvelle instance reste strict.
+Program identities are unique per role. Two roles can therefore target two
+different windows from the same executable. Matching favors precise criteria.
+Only a program captured from an observed window may tolerate a stale title when
+there is exactly one candidate. A criterion configured for a new instance
+remains strict.
 
-Le dépôt `JsonWorkflowRepository` sérialise un document versionné dans
+`JsonWorkflowRepository` serializes a versioned document to
 `%LOCALAPPDATA%\Scena\workflows.json`. `AtomicFileWorkflowDocumentStore`
-remplace le fichier de façon atomique afin d’éviter un document partiellement
-écrit. L’interface permet de créer, modifier et supprimer ces agrégats sans
-liste d’applications codée en dur.
+replaces the file atomically to prevent partially written documents. The
+interface creates, edits, and deletes these aggregates without a hard-coded
+application list.
 
-## Découverte et édition
+## Discovery and editing
 
-L’agent produit un snapshot des moniteurs et fenêtres de premier niveau avec
-leurs handles, bornes, processus, chemin d’exécutable, classe et titre. La
-fonctionnalité `Discovery` transforme ce snapshot en fenêtres sélectionnables.
+The agent produces a snapshot of top-level monitors and windows with their
+handles, bounds, processes, executable paths, classes, and titles. The
+`Discovery` feature converts this snapshot into selectable windows.
 
-Un programme peut être ajouté de deux façons :
+`CompositeObservedProgramCapture` runs application-specific capture strategies
+before falling back to the executable and Win32 identity. The File Explorer
+strategy queries the Windows Shell window collection by HWND and stores the
+active filesystem directory as a `ShellTarget`. When the original window no
+longer exists, the resolver opens that directory and keeps matching strict so
+that another Explorer window is not mistaken for the captured one. Other
+application states require their own adapter, extension, or public API.
 
-1. sélectionner une fenêtre déjà observée pour préremplir ses critères ;
-2. choisir directement un exécutable `.exe`.
+A program can be added in two ways:
 
-L’éditeur accepte aussi le glisser-déposer. `WorkflowDragDropService` traduit
-les données de glissement en actions d’édition : copie d’une fenêtre observée,
-déplacement avant un rôle existant ou déplacement en fin de workflow. Les
-boutons de déplacement restent disponibles comme alternative clavier.
+1. select an already observed window to prefill its criteria;
+2. select an executable `.exe` file directly.
 
-L’éditeur projette les rôles sur un split linéaire par moniteur. Les orientations
-horizontale et verticale acceptent N panneaux. La taille de chaque panneau est
-un poids relatif normalisé. Un séparateur déplaçable applique une stratégie de
-redimensionnement aux deux panneaux adjacents ; les autres proportions restent
-cohérentes et la valeur enregistrée est celle réellement prévisualisée.
+The editor also supports drag and drop. `WorkflowDragDropService` translates
+drag data into editing actions: copying an observed window, moving a role before
+an existing role, or moving it to the end of the workspace. Move buttons remain
+available as a keyboard-accessible alternative.
 
-La composition actuelle porte des splits linéaires par moniteur. Les arbres de
-splits imbriqués et les grilles libres ne font pas partie de ce périmètre.
+The editor projects roles onto one linear split per monitor. Horizontal and
+vertical orientations support N panes. Each pane size is a normalized relative
+weight. A movable divider applies a resizing strategy to the two adjacent
+panes; all other proportions remain consistent, and the stored value matches
+the actual preview.
 
-## Application d’un workflow
+The current composition supports linear splits per monitor. Nested split trees
+and free-form grids are outside the current scope.
+
+## Applying a workspace
 
 ```mermaid
 sequenceDiagram
@@ -96,123 +105,162 @@ sequenceDiagram
     participant Resolver as PollingWorkflowWindowResolver
     participant Planner as WorkflowExecutionPlanner
     participant Client as Scena.AgentControl
-    participant Agent as Agent Rust
+    participant Agent as Rust agent
     participant Tracker as AdaptiveLayoutTracker
 
-    UI->>Resolver: résoudre les rôles persistants
+    UI->>Resolver: resolve persistent roles
     Resolver->>Agent: snapshot
-    Resolver->>Resolver: lancer et attendre les programmes absents
-    UI->>Planner: projeter moniteurs, poids et bornes
-    Planner-->>UI: cibles ordonnées
-    UI->>Client: MoveWindowsAsync(cibles)
-    Client->>Agent: move_windows (une trame IPC)
+    Resolver->>Resolver: launch and wait for missing programs
+    UI->>Planner: project monitors, weights, and bounds
+    Planner-->>UI: ordered targets
+    UI->>Client: MoveWindowsAsync(targets)
+    Client->>Agent: move_windows (one IPC frame)
     Agent->>Agent: BeginDeferWindowPos / DeferWindowPos
-    Agent-->>UI: déplacements appliqués
-    UI->>Tracker: suivre les groupes appliqués
+    Agent-->>UI: movements applied
+    UI->>UI: hide previous handles and foreground the first target
+    UI->>Tracker: track applied groups
 ```
 
-Les rôles d’intervention sont exclus de l’application persistante. La stratégie
-de résolution associe les fenêtres déjà ouvertes, lance les exécutables
-manquants puis les recherche pendant une fenêtre d’attente bornée. La stratégie
-de moniteurs applique un repli déterministe lorsque la topologie disponible ne
-correspond pas au workflow enregistré.
+Intervention roles are excluded from persistent workspace application. The
+resolution strategy associates already open windows, launches missing
+executables, and polls for them within a bounded waiting period. The monitor
+strategy applies a deterministic fallback when the available topology differs
+from the stored workspace.
 
-Le déplacement initial de toutes les fenêtres utilise `move_windows`. Une seule
-trame IPC transporte le lot et l’agent Rust emploie le positionnement différé
-Win32 pour limiter les scintillements et les états intermédiaires.
+The initial movement of all windows uses `move_windows`. One IPC frame carries
+the batch, and the Rust agent uses deferred Win32 positioning to limit flicker
+and intermediate states. `DwmGetWindowAttribute` supplies each window's
+extended visible frame bounds; the movement layer expands the outer Win32
+rectangle by the invisible resize insets so adjacent visible frames meet
+exactly. Adaptive divider tracking uses the same visible-frame coordinate
+system.
 
-## Redimensionnement natif partagé
+`ExclusiveWorkspaceWindowTransition` tracks the handles confirmed by the last
+successful application. After the next workspace has been resolved, shown, and
+positioned, handles that are no longer part of the active workspace are hidden.
+Reapplying an earlier workspace shows its handles through `SWP_SHOWWINDOW`
+before normal resolution, so hidden windows remain discoverable without a
+launch-and-poll cycle. The previous set is hidden once the new placement has
+succeeded. All workspace windows hidden by Scena are restored before the agent
+shuts down.
 
-Après l’application, `AdaptiveLayoutTracker` reconstruit les groupes contigus à
-partir des cibles réellement déplacées. `WinEventWindowLocationEventSource`
-observe `EVENT_OBJECT_LOCATIONCHANGE` uniquement pour les handles suivis.
+New workspace placements persist the stable display device name rather than an
+`HMONITOR` value. Native monitor handles from older files are accepted while
+they remain valid. `WorkspaceMonitorResolutionStrategy` resolves stable targets
+first, then maps stale targets to displays that are not already occupied by the
+workspace. This prevents two formerly separate full-screen roles from being
+merged into a split layout on the primary display after Windows reassigns a
+monitor handle.
 
-Lorsqu’un utilisateur redimensionne une fenêtre suivie :
+Explorer roles use a state-aware matcher. For each Explorer HWND, the matcher
+queries the live Windows Shell directory and compares it with the captured
+`ShellTarget`; it does not infer the folder from the mutable window title.
+After the old workspace handles have been hidden, the desktop process raises
+the first target in Z-order and requests foreground activation. Keeping this
+operation in the interactive UI process avoids the foreground restrictions
+that apply more often to the background agent.
 
-1. `SharedDividerResizeStrategy` identifie le séparateur partagé concerné ;
-2. elle calcule les nouvelles bornes des voisins en conservant le groupe ;
-3. `DeferWindowBatchPositioner` applique le plan en un lot natif ;
-4. le tracker ignore ses propres événements de repositionnement pour éviter une
-   boucle de rétroaction.
+## Diagnostics and activity trail
 
-Ce mécanisme fonctionne sur le bureau réel après `Appliquer`, indépendamment du
-séparateur de prévisualisation WinUI 3.
+`QueuedLogFileWriter` owns one bounded channel and one background writer for
+both log streams. Technical components depend on `IDiagnosticLogger`, while UI
+entry points and catalog commands depend on `IActivityLogger`. This separation
+keeps user intent readable without mixing it with handles, matching candidates,
+and native operation results. Logs are stored below `%LOCALAPPDATA%\Scena\logs`
+and retained for 14 days.
 
-## Interventions et raccourcis
+## Shared native resizing
 
-Une intervention est un rôle temporaire et configurable, pas une intégration
-spécifique à Teams. `Win32GlobalHotkeyRegistry` enregistre le raccourci choisi
-pour chaque intervention du workflow actif. Le registre reste fonctionnel
-lorsque la fenêtre principale est cachée dans le tray.
+After application, `AdaptiveLayoutTracker` rebuilds contiguous groups from the
+targets that were actually moved. `WinEventWindowLocationEventSource` observes
+`EVENT_OBJECT_LOCATIONCHANGE` only for tracked handles.
 
-Au premier déclenchement, `InterventionController` :
+When a user resizes a tracked window:
 
-- active une fenêtre correspondante déjà ouverte, ou lance son programme et
-  attend son apparition ;
-- mémorise le handle précédemment actif ;
-- ajoute l’intervention à une pile imbriquable.
+1. `SharedDividerResizeStrategy` identifies the relevant shared divider;
+2. it computes new neighbor bounds while preserving the group;
+3. `DeferWindowBatchPositioner` applies the plan as one native batch;
+4. the tracker ignores its own repositioning events to prevent a feedback
+   loop.
 
-Un second déclenchement masque la fenêtre sans la fermer et restaure le focus
-précédent. À la sortie normale de Scena, toutes les interventions encore
-masquées sont restaurées au mieux afin de ne laisser aucune application
-utilisateur invisible.
+This mechanism works on the real desktop after `Apply`, independently of the
+WinUI 3 preview divider.
 
-## Palette, paramètres et cycle de vie
+## Interventions and shortcuts
 
-La palette fournit un index commun des workflows, interventions et fenêtres
-observées. Elle peut être fermée explicitement ou par clic sur son arrière-plan.
-Son exécution ne contient aucune inférence ou IA.
+An intervention is a configurable temporary role, not a Teams-specific
+integration. `Win32GlobalHotkeyRegistry` registers the selected shortcut for
+each intervention in the active workspace. The registry continues to work when
+the main window is hidden in the notification area.
 
-`SettingsViewModel` pilote actuellement l’inscription au démarrage dans
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. La logique du registre est
-encapsulée derrière `IStartupRegistration`.
+On the first trigger, `InterventionController`:
 
-La fermeture native de la fenêtre ne termine pas Scena : `TrayLifecycle` la
-cache et maintient l’agent, les hooks et les raccourcis. Le menu natif permet de
-la rouvrir ou de quitter. La sortie restaure les interventions, arrête la
-session IPC, termine l’arbre des processus agent possédés par cette instance,
-puis ferme l’UI. Les processus utilisateur orchestrés ne font pas partie de cet
-arbre et sont conservés.
+- activates an already open matching window, or launches its program and waits
+  for the window to appear;
+- remembers the previously active handle;
+- pushes the intervention onto a nestable stack.
 
-## Agent et protocole
+A second shortcut trigger hides the window without closing it and restores the
+previous focus. Selecting an intervention from the command palette is not a
+toggle: it always displays and focuses the target without hiding an already
+open intervention. During normal Scena shutdown, all still-hidden
+interventions are restored on a best-effort basis so that no user application
+is left invisible.
 
-Le named pipe local `scena.agent.v1` utilise des enveloppes JSONL avec nom et
-version de protocole, identifiant de requête et payload typé. Chaque échange a
-un délai maximal côté client. Les commandes actuellement exposées sont :
+## Palette, settings, and lifecycle
 
-- `health` ;
-- `snapshot` ;
-- `activate_window` ;
-- `hide_window` ;
-- `move_window` ;
+The palette provides one shared index of workspaces, interventions, and
+observed windows. It can be closed explicitly or by clicking its background.
+Its execution path contains no inference or AI.
+
+`SettingsViewModel` currently controls startup registration under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Registry behavior is
+encapsulated behind `IStartupRegistration`.
+
+Closing the native window does not terminate Scena: `TrayLifecycle` hides it
+and keeps the agent, hooks, and shortcuts alive. The native menu can reopen the
+window or quit. Shutdown restores interventions, stops the IPC session,
+terminates the tree of agent processes owned by this instance, and then closes
+the UI. Orchestrated user processes are outside this tree and remain running.
+
+## Agent and protocol
+
+The local `scena.agent.v1` named pipe uses JSONL envelopes containing a protocol
+name and version, request identifier, and typed payload. Every exchange has a
+client-side timeout. The currently exposed commands are:
+
+- `health`;
+- `snapshot`;
+- `activate_window`;
+- `hide_window`;
+- `move_window`;
 - `move_windows`.
 
-L’agent active le mode DPI Per-Monitor-V2 avant d’ouvrir le serveur IPC. Les
-coordonnées de fenêtres et zones de travail restent ainsi cohérentes sur une
-configuration multi-écrans à facteurs d’échelle différents. Avant un
-déplacement, les fenêtres réduites ou agrandies sont restaurées sans animation
-d’activation inutile.
+The agent enables Per-Monitor-V2 DPI awareness before opening the IPC server.
+Window and work-area coordinates therefore remain consistent in multi-monitor
+setups with different scale factors. Before movement, minimized or maximized
+windows are restored without an unnecessary activation animation.
 
-## Performance et déterminisme
+## Performance and determinism
 
-- aucune IA dans le chemin critique ;
-- raccourcis globaux résolus depuis des tables en mémoire ;
-- agent Rust persistant, sans redémarrage par commande ;
-- connexion IPC réutilisée et échanges bornés par timeout ;
-- lot unique pour l’application initiale d’un workflow ;
-- lots Win32 différés pour le suivi d’un redimensionnement ;
-- fenêtres d’intervention masquées plutôt que relancées ;
-- absence d’animations fonctionnelles obligatoires ;
-- interface de configuration séparable du moteur résident.
+- no AI in the critical path;
+- global shortcuts resolved from in-memory tables;
+- persistent Rust agent, with no restart for each command;
+- reused IPC connection and timeout-bounded exchanges;
+- one batch for initial workspace application;
+- deferred Win32 batches for resize tracking;
+- intervention windows hidden instead of relaunched;
+- no mandatory functional animations;
+- configuration interface separable from the resident engine.
 
 ## Validation
 
-Les tests .NET sont répartis entre le modèle et les fonctionnalités Desktop.
-Les tests Rust couvrent le codec, le dispatch, les commandes et les adaptateurs.
-Les conventions de dossiers sont testées sur les sources C# et Rust.
+.NET tests are divided between the model and Desktop features. Rust tests cover
+the codec, dispatch, commands, and adapters. Directory conventions are tested
+against both C# and Rust sources.
 
-Le harnais `tests/Scena.UiSmoke/Run-UiSmoke.ps1` complète ces tests sur un
-bureau Windows interactif. Il utilise le véritable exécutable non-packagé et
-Windows UI Automation pour valider les principaux parcours visuels ainsi que le
-cycle close-to-tray / quit. Il protège l’état utilisateur en sauvegardant et
-restaurant le fichier de workflows et la valeur de démarrage Windows.
+The `tests/Scena.UiSmoke/Run-UiSmoke.ps1` harness complements these tests on an
+interactive Windows desktop. It uses the actual unpackaged executable and
+Windows UI Automation to validate the main visual paths and the close-to-tray /
+quit lifecycle. It protects user state by backing up and restoring the
+workspace file and Windows startup value.

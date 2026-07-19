@@ -53,6 +53,26 @@ public sealed class InterventionControllerTests
     }
 
     [Fact]
+    public async Task ActivatingAnOpenInterventionSelectsItWithoutHidingIt()
+    {
+        WorkflowRole role = InterventionRole("Teams", @"C:\Apps\Teams.exe", "T");
+        RecordingWindowControls controls = new("editor");
+        using InterventionController controller = CreateController(
+            new SequenceDesktopSnapshotReader(Snapshot(Window("teams", role.Program.ExecutablePath!))),
+            controls,
+            new RecordingProgramLauncher());
+
+        await controller.ToggleAsync(role);
+        InterventionToggleResult selected = await controller.ActivateAsync(role);
+
+        Assert.Equal(InterventionToggleOutcome.Opened, selected.Outcome);
+        Assert.Equal("teams", selected.Handle);
+        Assert.Empty(controls.HiddenHandles);
+        Assert.Equal(["teams", "teams"], controls.ActivationRequests);
+        Assert.Equal("teams", controls.ActiveHandle);
+    }
+
+    [Fact]
     public async Task TogglingADeeperRoleUnwindsTheNestedStackThroughThatRole()
     {
         WorkflowRole first = InterventionRole("First", @"C:\Apps\First.exe", "1");

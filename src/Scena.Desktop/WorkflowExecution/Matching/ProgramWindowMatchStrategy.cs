@@ -37,7 +37,9 @@ public sealed class ProgramWindowMatchStrategy : IWindowMatchStrategy
                 WindowSnapshot? criteriaMatch = executableMatches.FirstOrDefault(window =>
                     MatchesCriteria(program.WindowMatch, window));
                 bool canUseObservedWindowFallback =
-                    program.Origin == ProgramOrigin.Observed && executableMatches.Length == 1;
+                    program.Origin == ProgramOrigin.Observed &&
+                    program.LaunchKind != ProgramLaunchKind.ShellTarget &&
+                    executableMatches.Length == 1;
                 return criteriaMatch ?? (canUseObservedWindowFallback ? executableMatches[0] : null);
             }
         }

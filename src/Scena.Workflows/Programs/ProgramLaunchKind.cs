@@ -4,4 +4,5 @@ public enum ProgramLaunchKind
 {
     Executable,
     AppUserModelId,
+    ShellTarget,
 }

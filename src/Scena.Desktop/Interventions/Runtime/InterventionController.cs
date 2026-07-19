@@ -24,17 +24,45 @@ public sealed class InterventionController(
     private readonly List<InterventionFrame> _stack = [];
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    public async Task<InterventionToggleResult> ActivateAsync(
+        WorkflowRole role,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureIntervention(role);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            int openFrameIndex = _stack.FindIndex(frame => frame.RoleId == role.Id);
+            if (openFrameIndex >= 0)
+            {
+                InterventionFrame frame = _stack[openFrameIndex];
+                try
+                {
+                    await windowActivator
+                        .ActivateWindowAsync(frame.Handle, cancellationToken)
+                        .ConfigureAwait(false);
+                    return Opened(role.Id, frame.Handle);
+                }
+                catch (Exception) when (!cancellationToken.IsCancellationRequested)
+                {
+                    _stack.RemoveAt(openFrameIndex);
+                    _hiddenHandles.Remove(role.Id);
+                }
+            }
+
+            return await OpenAsync(role, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public async Task<InterventionToggleResult> ToggleAsync(
         WorkflowRole role,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(role);
-        if (!role.IsIntervention)
-        {
-            throw new ArgumentException(
-                "Only workspace roles configured as interventions can be toggled.",
-                nameof(role));
-        }
+        EnsureIntervention(role);
 
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -50,32 +78,7 @@ public sealed class InterventionController(
                     handle);
             }
 
-            WindowActivation? cachedActivation = await TryActivateCachedAsync(
-                    role.Id,
-                    cancellationToken)
-                .ConfigureAwait(false);
-            if (cachedActivation is not null)
-            {
-                Push(role.Id, cachedActivation);
-                return Opened(role.Id, cachedActivation.Handle);
-            }
-
-            WindowSnapshot? window = await ResolveWindowAsync(role, cancellationToken)
-                .ConfigureAwait(false);
-            if (window is null)
-            {
-                return new InterventionToggleResult(
-                    role.Id,
-                    InterventionToggleOutcome.Unavailable,
-                    null);
-            }
-
-            WindowActivation activation = await windowActivator
-                .ActivateWindowAsync(window.Handle, cancellationToken)
-                .ConfigureAwait(false);
-            _hiddenHandles[role.Id] = activation.Handle;
-            Push(role.Id, activation);
-            return Opened(role.Id, activation.Handle);
+            return await OpenAsync(role, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -136,6 +139,49 @@ public sealed class InterventionController(
 
     private static InterventionToggleResult Opened(WorkflowRoleId roleId, string handle) =>
         new(roleId, InterventionToggleOutcome.Opened, handle);
+
+    private static void EnsureIntervention(WorkflowRole role)
+    {
+        ArgumentNullException.ThrowIfNull(role);
+        if (!role.IsIntervention)
+        {
+            throw new ArgumentException(
+                "Only workspace roles configured as interventions can be activated.",
+                nameof(role));
+        }
+    }
+
+    private async Task<InterventionToggleResult> OpenAsync(
+        WorkflowRole role,
+        CancellationToken cancellationToken)
+    {
+        WindowActivation? cachedActivation = await TryActivateCachedAsync(
+                role.Id,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (cachedActivation is not null)
+        {
+            Push(role.Id, cachedActivation);
+            return Opened(role.Id, cachedActivation.Handle);
+        }
+
+        WindowSnapshot? window = await ResolveWindowAsync(role, cancellationToken)
+            .ConfigureAwait(false);
+        if (window is null)
+        {
+            return new InterventionToggleResult(
+                role.Id,
+                InterventionToggleOutcome.Unavailable,
+                null);
+        }
+
+        WindowActivation activation = await windowActivator
+            .ActivateWindowAsync(window.Handle, cancellationToken)
+            .ConfigureAwait(false);
+        _hiddenHandles[role.Id] = activation.Handle;
+        Push(role.Id, activation);
+        return Opened(role.Id, activation.Handle);
+    }
 
     private void Push(WorkflowRoleId roleId, WindowActivation activation)
     {

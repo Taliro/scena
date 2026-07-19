@@ -5,10 +5,12 @@ using Microsoft.UI.Xaml;
 using Scena.AgentControl.Launching;
 using Scena.Desktop.Bootstrap;
 using Scena.Desktop.Diagnostics;
+using Scena.Desktop.Diagnostics.Logging;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.ShortcutRouting;
 using Scena.Desktop.Shell;
 using Scena.Desktop.Tray;
+using Scena.Desktop.WorkflowExecution.Transitions;
 
 namespace Scena.Desktop;
 
@@ -20,6 +22,9 @@ public partial class App : Application, IDisposable
     private ITrayLifecycle? _trayLifecycle;
     private IAgentProcessLauncher? _agentProcessLauncher;
     private IGlobalShortcutCoordinator? _globalShortcutCoordinator;
+    private IWorkspaceWindowTransition? _workspaceWindowTransition;
+    private IDiagnosticLogger? _log;
+    private IActivityLogger? _activity;
     private bool _quitStarted;
     private bool _disposed;
 
@@ -38,6 +43,13 @@ public partial class App : Application, IDisposable
             _trayLifecycle = services.GetRequiredService<ITrayLifecycle>();
             _agentProcessLauncher = services.GetRequiredService<IAgentProcessLauncher>();
             _globalShortcutCoordinator = services.GetRequiredService<IGlobalShortcutCoordinator>();
+            _workspaceWindowTransition = services.GetRequiredService<IWorkspaceWindowTransition>();
+            _log = services.GetRequiredService<IDiagnosticLogger>();
+            _activity = services.GetRequiredService<IActivityLogger>();
+            _log.Info(
+                $"Scena started. Version={typeof(App).Assembly.GetName().Version}; " +
+                $"process={Environment.ProcessId}; culture={CultureInfo.CurrentUICulture.Name}.");
+            _activity.Record("Start Scena", $"process={Environment.ProcessId}.");
             _trayLifecycle.QuitRequested += OnQuitRequested;
             _window.Closed += OnWindowClosed;
             _window.Activate();
@@ -78,6 +90,8 @@ public partial class App : Application, IDisposable
         }
 
         _quitStarted = true;
+        _activity?.Record("Quit Scena", "Quit requested from the notification-area lifecycle.");
+        _log?.Info("Scena shutdown started.");
         await Task.Yield();
         _trayLifecycle?.BeginShutdown();
 
@@ -91,6 +105,18 @@ public partial class App : Application, IDisposable
         catch (Exception)
         {
             // A stale user window must not prevent Scena's owned processes from stopping.
+        }
+
+        try
+        {
+            if (_workspaceWindowTransition is not null)
+            {
+                await _workspaceWindowTransition.RestoreAllAsync();
+            }
+        }
+        catch (Exception)
+        {
+            // A stale workspace window must not prevent owned processes from stopping.
         }
 
         try

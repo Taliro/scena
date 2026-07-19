@@ -8,7 +8,7 @@ public sealed class SquirrelExecutableLaunchTargetResolver : IExecutableLaunchTa
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(target);
         string normalized = Path.GetFullPath(target);
-        if (File.Exists(normalized))
+        if (File.Exists(normalized) || Directory.Exists(normalized))
         {
             return normalized;
         }

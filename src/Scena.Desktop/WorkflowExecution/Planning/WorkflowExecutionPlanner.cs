@@ -3,11 +3,12 @@ using Scena.Desktop.WorkflowExecution.Monitors;
 using Scena.Desktop.WorkflowExecution.Projection;
 using Scena.Desktop.WorkflowExecution.Resolution;
 using Scena.Workflows.Model;
+using Scena.Workflows.Identity;
 
 namespace Scena.Desktop.WorkflowExecution.Planning;
 
 public sealed class WorkflowExecutionPlanner(
-    IMonitorResolutionStrategy monitorResolutionStrategy,
+    IWorkspaceMonitorResolutionStrategy monitorResolutionStrategy,
     IWorkflowBoundsProjector boundsProjector) : IWorkflowExecutionPlanner
 {
     public WorkflowExecutionPlan Create(WorkflowWindowResolution resolution)
@@ -19,13 +20,13 @@ public sealed class WorkflowExecutionPlanner(
             .Select(role => role.Name.Value)
             .ToList();
 
+        IReadOnlyDictionary<WorkflowRoleId, MonitorSnapshot> resolvedMonitors =
+            monitorResolutionStrategy.Resolve(resolution.Assignments, resolution.Monitors);
         var resolvedAssignments = resolution.Assignments
             .Select(assignment => new
             {
                 Assignment = assignment,
-                Monitor = monitorResolutionStrategy.Resolve(
-                    assignment.Role.Placement.Monitor,
-                    resolution.Monitors),
+                Monitor = resolvedMonitors.GetValueOrDefault(assignment.Role.Id),
             })
             .ToArray();
 

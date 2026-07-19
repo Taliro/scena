@@ -120,7 +120,7 @@ public sealed class WorkflowExecutorTests
     {
         PollingWorkflowWindowResolver resolver = new(reader, new ProgramWindowMatchStrategy(), launcher);
         WorkflowExecutionPlanner planner = new(
-            new MonitorResolutionStrategy(),
+            new WorkspaceMonitorResolutionStrategy(new MonitorResolutionStrategy()),
             new WeightedWorkflowBoundsProjector(new LayoutPresetProjector()));
         return new WorkflowExecutor(reader, resolver, planner, mover);
     }

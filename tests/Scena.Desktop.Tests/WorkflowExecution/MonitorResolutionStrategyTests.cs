@@ -33,6 +33,19 @@ public sealed class MonitorResolutionStrategyTests
         Assert.Same(secondary, strategy.Resolve(new MonitorTarget("tertiary"), [primary, secondary]));
     }
 
+    [Fact]
+    public void StaleNativeMonitorHandlesAreDeferredToWorkspaceLevelResolution()
+    {
+        MonitorSnapshot primary = Monitor("current-primary", @"\\.\DISPLAY1", 0, true);
+        MonitorSnapshot secondary = Monitor("current-secondary", @"\\.\DISPLAY2", 1920, false);
+
+        MonitorSnapshot? resolved = new MonitorResolutionStrategy().Resolve(
+            new MonitorTarget("0x10001"),
+            [secondary, primary]);
+
+        Assert.Null(resolved);
+    }
+
     private static MonitorSnapshot Monitor(string id, string name, int left, bool primary) =>
         new(
             id,

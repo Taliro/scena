@@ -32,12 +32,26 @@ public sealed class InterventionCoordinator : IInterventionCoordinator, IDisposa
 
     public async Task ToggleAsync(WorkflowRole role, CancellationToken cancellationToken = default)
     {
+        await ExecuteAsync(role, _controller.ToggleAsync, cancellationToken);
+    }
+
+    public async Task ActivateAsync(WorkflowRole role, CancellationToken cancellationToken = default)
+    {
+        await ExecuteAsync(role, _controller.ActivateAsync, cancellationToken);
+    }
+
+    private async Task ExecuteAsync(
+        WorkflowRole role,
+        Func<WorkflowRole, CancellationToken, Task<InterventionToggleResult>> action,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(role);
+        ArgumentNullException.ThrowIfNull(action);
         await _gate.WaitAsync(cancellationToken);
         try
         {
             EnsureActive(role.Id);
-            InterventionToggleResult result = await _controller.ToggleAsync(role, cancellationToken);
+            InterventionToggleResult result = await action(role, cancellationToken);
             if (result.Outcome == InterventionToggleOutcome.Unavailable)
             {
                 throw new InvalidOperationException(

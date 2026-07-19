@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Scena.AgentControl.Snapshots;
 using Scena.Desktop.AdaptiveTracking.Interop;
 using Scena.Desktop.AdaptiveTracking.Model;
 
@@ -25,14 +26,15 @@ public sealed class DeferWindowBatchPositioner : IWindowBatchPositioner
         {
             foreach ((nint handle, AdaptiveTrackedWindow window) in nativeWindows)
             {
+                WindowBounds bounds = WindowFrameBounds.Compensate(handle, window.Bounds);
                 positionInfo = AdaptiveTrackingNativeMethods.DeferWindowPos(
                     positionInfo,
                     handle,
                     nint.Zero,
-                    window.Bounds.Left,
-                    window.Bounds.Top,
-                    window.Bounds.Width,
-                    window.Bounds.Height,
+                    bounds.Left,
+                    bounds.Top,
+                    bounds.Width,
+                    bounds.Height,
                     AdaptiveTrackingNativeMethods.SwpNoActivate |
                     AdaptiveTrackingNativeMethods.SwpNoZOrder);
                 if (positionInfo == nint.Zero)
@@ -60,13 +62,14 @@ public sealed class DeferWindowBatchPositioner : IWindowBatchPositioner
     {
         foreach ((nint handle, AdaptiveTrackedWindow window) in nativeWindows)
         {
+            WindowBounds bounds = WindowFrameBounds.Compensate(handle, window.Bounds);
             bool succeeded = AdaptiveTrackingNativeMethods.SetWindowPos(
                 handle,
                 nint.Zero,
-                window.Bounds.Left,
-                window.Bounds.Top,
-                window.Bounds.Width,
-                window.Bounds.Height,
+                bounds.Left,
+                bounds.Top,
+                bounds.Width,
+                bounds.Height,
                 AdaptiveTrackingNativeMethods.SwpNoActivate |
                 AdaptiveTrackingNativeMethods.SwpNoZOrder);
             if (!succeeded)

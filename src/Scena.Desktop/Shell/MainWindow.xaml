@@ -419,7 +419,7 @@
             Background="{ThemeResource ScenaWindowBaseBrush}"
             Visibility="{Binding Workspace.IsEditorOpen, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="72" />
+                <RowDefinition Height="88" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="64" />
             </Grid.RowDefinitions>
@@ -428,7 +428,7 @@
 
             <InfoBar
                 Grid.RowSpan="3"
-                Margin="24,82,24,0"
+                Margin="24,98,24,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
                 AutomationProperties.Name="{StaticResource SaveErrorAutomation}"
@@ -439,8 +439,8 @@
                 Title="{StaticResource SaveErrorTitle}" />
 
             <Border
-                Margin="16,8,160,8"
-                Padding="16,4"
+                Margin="16,10,160,10"
+                Padding="16,10"
                 Style="{StaticResource ScenaElevatedSurfaceStyle}"
                 Translation="0,0,8"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
@@ -451,8 +451,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <branding:ScenaMark Width="40" Height="40" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource WorkspaceLabel}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="11"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{StaticResource WorkspaceLabel}" />
                     <TextBox
                         Width="420"
                         HorizontalAlignment="Left"
@@ -639,6 +643,7 @@
                             VerticalScrollBarVisibility="Auto"
                             Visibility="{Binding EditorInteraction.HasSelectedRole, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <StackPanel
+                                Margin="0,0,10,0"
                                 DataContext="{Binding EditorInteraction.SelectedRole}"
                                 Spacing="14">
                                 <TextBox
@@ -674,7 +679,7 @@
                                         DisplayMemberPath="DisplayName"
                                         ItemsSource="{x:Bind ViewModel.Discovery.Monitors, Mode=OneWay}"
                                         SelectedValue="{Binding Monitor, Mode=TwoWay}"
-                                        SelectedValuePath="Id" />
+                                        SelectedValuePath="DeviceName" />
 
                                     <TextBlock FontWeight="SemiBold" Text="{StaticResource ScreenOrganization}" />
                                     <TextBlock
@@ -789,6 +794,10 @@
                                         <FontIcon Grid.Column="2" Glyph="&#xE76C;" />
                                     </Grid>
                                 </Button>
+                                <TextBox
+                                    Header="{StaticResource LaunchTargetHeader}"
+                                    IsReadOnly="True"
+                                    Text="{Binding Program.LaunchTarget, Mode=OneWay}" />
                                 <TextBox
                                     Header="{StaticResource WindowClassHeader}"
                                     PlaceholderText="{StaticResource OptionalPlaceholder}"
@@ -972,7 +981,7 @@
                                 HorizontalAlignment="Stretch"
                                 AutomationProperties.Name="{x:Bind DisplayName}"
                                 Click="OnMonitorChoiceClick"
-                                Tag="{x:Bind Id}">
+                                Tag="{x:Bind DeviceName}">
                                 <StackPanel Spacing="8">
                                     <FontIcon FontSize="28" Glyph="&#xE7F4;" />
                                     <TextBlock Text="{x:Bind DisplayName}" TextAlignment="Center" TextWrapping="Wrap" />

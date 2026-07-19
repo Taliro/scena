@@ -65,7 +65,8 @@
     <x:String x:Key="RelativeSizeHeader">Taille relative dans les lignes ou colonnes</x:String>
     <x:String x:Key="CustomShortcut">Raccourci personnalisé</x:String>
     <x:String x:Key="InterventionShortcutAutomation">Définir le raccourci de l’intervention</x:String>
-    <x:String x:Key="WindowClassHeader">Classe de fenêtre</x:String>
+    <x:String x:Key="LaunchTargetHeader">Cible de lancement capturée</x:String>
+    <x:String x:Key="WindowClassHeader">Classe de fenêtre (identifiant Win32)</x:String>
     <x:String x:Key="OptionalPlaceholder">Optionnel</x:String>
     <x:String x:Key="TitleContainsHeader">Titre contient</x:String>
     <x:String x:Key="StableTextPlaceholder">Texte stable du projet ou document</x:String>

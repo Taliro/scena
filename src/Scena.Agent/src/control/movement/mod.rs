@@ -1,4 +1,5 @@
 mod batch;
+mod frame;
 mod port;
 mod presentation;
 mod win32;

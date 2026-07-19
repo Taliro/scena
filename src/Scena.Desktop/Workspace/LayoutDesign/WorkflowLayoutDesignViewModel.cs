@@ -143,16 +143,44 @@ public sealed class WorkflowLayoutDesignViewModel : ObservableObject, IDisposabl
         _isApplyingLayout = true;
         try
         {
-            foreach (WorkflowRoleEditorViewModel role in _editor.Roles.Where(role => !role.IsIntervention))
+            WorkflowRoleEditorViewModel[] roles = _editor.Roles
+                .Where(role => !role.IsIntervention)
+                .ToArray();
+            Dictionary<string, ObservedMonitorViewModel> resolvedTargets =
+                new(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> occupiedMonitors = new(StringComparer.OrdinalIgnoreCase);
+            string[] requestedTargets = roles
+                .Select(role => role.Monitor)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            foreach (string target in requestedTargets)
             {
                 ObservedMonitorViewModel? monitor = _monitorSource.Monitors.FirstOrDefault(candidate =>
-                    string.Equals(role.Monitor, candidate.Id, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(role.Monitor, candidate.DeviceName, StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(role.Monitor, LegacyMonitorName(candidate.Ordinal), StringComparison.OrdinalIgnoreCase));
-                if (monitor is not null)
+                    string.Equals(target, candidate.Id, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(target, candidate.DeviceName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(target, LegacyMonitorName(candidate.Ordinal), StringComparison.OrdinalIgnoreCase));
+                if (monitor is null)
                 {
-                    role.Monitor = monitor.Id;
+                    continue;
                 }
+
+                resolvedTargets[target] = monitor;
+                occupiedMonitors.Add(monitor.DeviceName);
+            }
+
+            foreach (string staleTarget in requestedTargets.Where(target => !resolvedTargets.ContainsKey(target)))
+            {
+                ObservedMonitorViewModel monitor = _monitorSource.Monitors.FirstOrDefault(candidate =>
+                                                       !occupiedMonitors.Contains(candidate.DeviceName)) ??
+                                                   _monitorSource.Monitors.First(candidate => candidate.IsPrimary);
+                resolvedTargets[staleTarget] = monitor;
+                occupiedMonitors.Add(monitor.DeviceName);
+            }
+
+            foreach (WorkflowRoleEditorViewModel role in roles)
+            {
+                role.Monitor = resolvedTargets[role.Monitor].DeviceName;
             }
         }
         finally
@@ -192,7 +220,7 @@ public sealed class WorkflowLayoutDesignViewModel : ObservableObject, IDisposabl
         WorkspacePanePreviewViewModel[] panes = monitorRoles
             .Select((role, index) => new WorkspacePanePreviewViewModel(role, bounds[index]))
             .ToArray();
-        _mutablePreviews.Add(new WorkflowMonitorPreviewViewModel(monitor.Id, monitor.DisplayName, panes));
+        _mutablePreviews.Add(new WorkflowMonitorPreviewViewModel(monitor.DeviceName, monitor.DisplayName, panes));
     }
 
     private void ReplaceInterventions(IEnumerable<WorkflowRoleEditorViewModel> roles)

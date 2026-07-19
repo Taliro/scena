@@ -23,6 +23,12 @@
              LinkBase="DesktopSource/Programs/Launching" />
     <Compile Include="../../src/Scena.Desktop/Programs/Icons/IProgramIconProvider.cs"
              Link="DesktopSource/Programs/Icons/IProgramIconProvider.cs" />
+    <Compile Include="../../src/Scena.Desktop/Programs/Capture/*.cs"
+             LinkBase="DesktopSource/Programs/Capture" />
+    <Compile Include="../../src/Scena.Desktop/Programs/Capture/Strategies/*.cs"
+             LinkBase="DesktopSource/Programs/Capture/Strategies" />
+    <Compile Include="../../src/Scena.Desktop/Programs/Capture/Shell/IShellWindowLocationResolver.cs"
+             Link="DesktopSource/Programs/Capture/Shell/IShellWindowLocationResolver.cs" />
     <Compile Include="../../src/Scena.Desktop/Interventions/Runtime/**/*.cs"
              LinkBase="DesktopSource/Interventions/Runtime" />
     <Compile Include="../../src/Scena.Desktop/AdaptiveTracking/**/*.cs"
@@ -37,6 +43,10 @@
              Link="DesktopSource/Localization/SupportedLanguageResolver.cs" />
     <Compile Include="../../src/Scena.Desktop/Localization/ISupportedLanguageResolver.cs"
              Link="DesktopSource/Localization/ISupportedLanguageResolver.cs" />
+    <Compile Include="../../src/Scena.Desktop/Diagnostics/Logging/*.cs"
+             LinkBase="DesktopSource/Diagnostics/Logging" />
+    <Compile Include="../../src/Scena.Desktop/Diagnostics/Logging/Writers/NullDiagnosticLogger.cs"
+             Link="DesktopSource/Diagnostics/Logging/Writers/NullDiagnosticLogger.cs" />
     <Compile Include="../../src/Scena.Desktop/Discovery/ObservedWindowViewModel.cs"
              Link="DesktopSource/Discovery/ObservedWindowViewModel.cs" />
     <Compile Include="../../src/Scena.Desktop/Discovery/Monitors/*.cs"

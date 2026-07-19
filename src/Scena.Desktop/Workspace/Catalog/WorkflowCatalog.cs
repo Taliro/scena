@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Scena.Desktop.Diagnostics.Logging;
 using Scena.Workflows.Model;
 using Scena.Desktop.Localization;
 using Scena.Workflows.Naming;
@@ -8,7 +9,8 @@ namespace Scena.Desktop.Workspace.Catalog;
 
 public sealed class WorkflowCatalog(
     IWorkflowRepository repository,
-    ITextLocalizer text) : IWorkflowCatalog
+    ITextLocalizer text,
+    IActivityLogger? activity = null) : IWorkflowCatalog
 {
     private WorkflowTabViewModel? _activeTab;
     private bool _initialized;
@@ -51,6 +53,7 @@ public sealed class WorkflowCatalog(
 
         EnsureShortcutAvailable(workflow);
         await repository.SaveAsync(workflow, cancellationToken);
+        activity?.Record("Create workspace", $"workspace=\"{workflow.Name.Value}\"; id={workflow.Id}.");
         WorkflowTabViewModel tab = CreateTab(workflow);
         Workflows.Add(tab);
         await SelectAsync(tab);
@@ -69,6 +72,7 @@ public sealed class WorkflowCatalog(
         EnsureShortcutAvailable(workflow);
 
         await repository.SaveAsync(workflow, cancellationToken);
+        activity?.Record("Save workspace", $"workspace=\"{workflow.Name.Value}\"; id={workflow.Id}.");
         activeTab.Update(workflow);
         PublishActiveWorkflow(workflow);
     }
@@ -81,6 +85,9 @@ public sealed class WorkflowCatalog(
         }
 
         WorkflowTabViewModel removed = _activeTab;
+        activity?.Record(
+            "Delete workspace",
+            $"workspace=\"{removed.Workflow.Name.Value}\"; id={removed.Workflow.Id}.");
         await repository.DeleteAsync(removed.Workflow.Id, cancellationToken);
         Workflows.Remove(removed);
         _activeTab = null;
@@ -136,6 +143,10 @@ public sealed class WorkflowCatalog(
         }
 
         tab.IsActive = true;
+
+        activity?.Record(
+            "Select workspace",
+            $"workspace=\"{tab.Workflow.Name.Value}\"; id={tab.Workflow.Id}.");
 
         PublishActiveWorkflow(tab.Workflow);
         return Task.CompletedTask;

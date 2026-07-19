@@ -115,12 +115,11 @@ public sealed class WinEventWindowLocationEventSource : IWindowLocationEventSour
                 return;
             }
 
-            if (!AdaptiveTrackingNativeMethods.GetWindowRect(window, out NativeRect rect))
+            if (!WindowFrameBounds.TryGetVisible(window, out WindowBounds bounds))
             {
                 return;
             }
 
-            WindowBounds bounds = rect.ToWindowBounds();
             if (bounds.Width > 0 && bounds.Height > 0)
             {
                 LocationChanged?.Invoke(this, new WindowLocationChangedEventArgs(handle, bounds));

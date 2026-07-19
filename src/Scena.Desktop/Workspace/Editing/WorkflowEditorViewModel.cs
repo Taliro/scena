@@ -76,9 +76,7 @@ public sealed class WorkflowEditorViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(window);
         ArgumentException.ThrowIfNullOrWhiteSpace(monitor);
 
-        string launchTarget = !string.IsNullOrWhiteSpace(window.ExecutablePath)
-            ? window.ExecutablePath
-            : window.ProcessName;
+        string launchTarget = window.LaunchTarget;
         if (string.IsNullOrWhiteSpace(launchTarget))
         {
             throw new InvalidOperationException(_text["LaunchTargetUnavailable"]);
@@ -87,17 +85,14 @@ public sealed class WorkflowEditorViewModel : ObservableObject
         string displayName = !string.IsNullOrWhiteSpace(window.ProcessName)
             ? window.ProcessName
             : window.Title;
-        WindowMatchCriteria matcher = new(
-            string.IsNullOrWhiteSpace(window.ClassName) ? null : window.ClassName,
-            window.Title);
         ProgramReference program = new(
             CreateProgramId(),
             displayName,
             launchTarget,
             ProgramOrigin.Observed,
-            ProgramLaunchKind.Executable,
+            window.LaunchKind,
             window.ExecutablePath,
-            matcher);
+            window.WindowMatch);
 
         return AddProgram(program, monitor);
     }

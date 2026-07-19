@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Scena.Desktop.Discovery;
+using Scena.Desktop.Diagnostics.Logging;
 using Scena.Desktop.Interventions.Coordination;
 using Scena.Desktop.Localization;
 using Scena.Desktop.Shell.Windowing;
@@ -16,6 +17,8 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
     private readonly IInterventionCoordinator _interventionCoordinator;
     private readonly IWindowCursorPositioner _cursorPositioner;
     private readonly ITextLocalizer _text;
+    private readonly IDiagnosticLogger _log;
+    private readonly IActivityLogger _activity;
     private string _query = string.Empty;
     private bool _isOpen;
     private PaletteItemViewModel? _selectedResult;
@@ -26,13 +29,17 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         WorkflowWorkspaceViewModel workspace,
         IInterventionCoordinator interventionCoordinator,
         IWindowCursorPositioner cursorPositioner,
-        ITextLocalizer text)
+        ITextLocalizer text,
+        IDiagnosticLogger log,
+        IActivityLogger activity)
     {
         _windowSource = windowSource;
         _workspace = workspace;
         _interventionCoordinator = interventionCoordinator;
         _cursorPositioner = cursorPositioner;
         _text = text;
+        _log = log;
+        _activity = activity;
         _windowSource.WindowActivated += OnWindowActivated;
         _workspace.ActiveWorkflowChanged += OnActiveWorkflowChanged;
     }
@@ -178,23 +185,16 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
 
     private IEnumerable<PaletteItemViewModel> CreateItems()
     {
-        foreach (WorkflowInterventionViewModel intervention in _workspace.Interventions)
-        {
-            yield return new PaletteItemViewModel(
-                intervention.Name,
-                _text["PaletteIntervention"],
-                intervention.Shortcut,
-                () => ExecuteAndCloseAsync(() => _interventionCoordinator.ToggleAsync(intervention.Role)),
-                intervention.Icon);
-        }
-
         foreach (WorkflowTabViewModel workflow in _workspace.Workflows)
         {
             yield return new PaletteItemViewModel(
                 workflow.Name,
                 _text["PaletteWorkspace"],
                 string.Empty,
-                () => ExecuteAndCloseAsync(() => workflow.SelectCommand.ExecuteAsync(null)));
+                () => ExecuteItemAndCloseAsync(
+                    "Select workspace from quick search",
+                    workflow.Name,
+                    () => workflow.SelectCommand.ExecuteAsync(null)));
         }
 
         foreach (ObservedWindowViewModel window in _windowSource.AvailableWindows)
@@ -203,8 +203,24 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
                 window.Title,
                 window.Subtitle,
                 string.Empty,
-                () => ExecuteAndCloseAsync(() => ActivateWindowAsync(window)),
+                () => ExecuteItemAndCloseAsync(
+                    "Activate window from quick search",
+                    window.Title,
+                    () => ActivateWindowAsync(window)),
                 window.Icon);
+        }
+
+        foreach (WorkflowInterventionViewModel intervention in _workspace.Interventions)
+        {
+            yield return new PaletteItemViewModel(
+                intervention.Name,
+                _text["PaletteIntervention"],
+                intervention.Shortcut,
+                () => ExecuteItemAndCloseAsync(
+                    "Activate intervention from quick search",
+                    intervention.Name,
+                    () => _interventionCoordinator.ActivateAsync(intervention.Role)),
+                intervention.Icon);
         }
     }
 
@@ -224,6 +240,13 @@ public sealed class CommandPaletteViewModel : ObservableObject, IDisposable
         catch (Exception error)
         {
             ErrorMessage = error.Message;
+            _log.Failure("Quick-search action failed.", error);
         }
+    }
+
+    private Task ExecuteItemAndCloseAsync(string activity, string item, Func<Task> action)
+    {
+        _activity.Record(activity, $"item=\"{item}\".");
+        return ExecuteAndCloseAsync(action);
     }
 }

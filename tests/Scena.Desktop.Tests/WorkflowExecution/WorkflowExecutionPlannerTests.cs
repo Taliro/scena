@@ -79,8 +79,24 @@ public sealed class WorkflowExecutionPlannerTests
             plan.Targets.Select(target => target.Bounds));
     }
 
+    [Fact]
+    public void StaleMonitorUsesTheUnoccupiedDisplayInsteadOfSplittingThePrimaryDisplay()
+    {
+        MonitorSnapshot primary = Monitor("primary-id", @"\\.\DISPLAY2", 0, 0, 3440, 1440, true);
+        MonitorSnapshot secondary = Monitor("secondary-id", @"\\.\DISPLAY1", -1920, 0, 1920, 1080, false);
+        WorkflowWindowResolution resolution = Resolution(
+            [primary, secondary],
+            Assignment("Legacy", new MonitorTarget("0x10001"), 0, SplitOrientation.Vertical, 1),
+            Assignment("Current", new MonitorTarget(@"\\.\DISPLAY2"), 1, SplitOrientation.Vertical, 1));
+
+        WorkflowExecutionPlan plan = CreatePlanner().Create(resolution);
+
+        Assert.Equal(new WindowBounds(-1920, 0, 1920, 1080), plan.Targets[0].Bounds);
+        Assert.Equal(new WindowBounds(0, 0, 3440, 1440), plan.Targets[1].Bounds);
+    }
+
     private static WorkflowExecutionPlanner CreatePlanner() => new(
-        new MonitorResolutionStrategy(),
+        new WorkspaceMonitorResolutionStrategy(new MonitorResolutionStrategy()),
         new WeightedWorkflowBoundsProjector(new LayoutPresetProjector()));
 
     private static WorkflowWindowResolution Resolution(

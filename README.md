@@ -1,76 +1,101 @@
 # Scena
 
-Scena est un orchestrateur de fenêtres pour Windows. L’utilisateur compose ses
-propres workflows, associe des programmes à des rôles, choisit leur écran et
-leur place, puis restaure l’ensemble en une commande. L’interface est écrite en
-WinUI 3 ; les opérations Win32 à faible latence sont déléguées à un agent Rust.
+Scena is a window orchestrator for Windows. Users compose their own workspaces,
+assign programs to roles, choose their monitor and placement, and restore the
+entire setup with one command. The interface is built with WinUI 3, while
+low-latency Win32 operations are delegated to a Rust agent.
 
-## Fonctionnalités disponibles
+## Available features
 
-- création, modification, sélection et suppression de workflows ;
-- ajout d’un programme depuis une fenêtre actuellement observée ou depuis un
-  exécutable `.exe` choisi par l’utilisateur ;
-- glisser-déposer d’une fenêtre observée dans le workflow et réorganisation
-  directe des applications déjà ajoutées ;
-- identification d’une fenêtre par exécutable, classe Win32 et fragment de
-  titre, y compris lorsque plusieurs fenêtres utilisent le même programme ;
-- persistance JSON versionnée et écriture atomique dans
-  `%LOCALAPPDATA%\Scena\workflows.json` ;
-- disposition par moniteur, horizontale ou verticale, avec un nombre quelconque
-  de panneaux et une taille relative configurable pour chaque rôle ;
-- redimensionnement des panneaux adjacents par séparateur dans l’éditeur ;
-- application d’un workflow en une seule commande IPC batch, avec lancement et
-  attente des programmes manquants ;
-- suivi natif du layout appliqué : déplacer un séparateur entre deux fenêtres
-  adapte les fenêtres voisines comme un groupe partagé ;
-- interventions ponctuelles pour n’importe quel programme, avec raccourci
-  global personnalisable, pile de retour, masquage instantané et restauration
-  du focus précédent ;
-- palette unifiée (`Ctrl+Espace`) pour rechercher les workflows,
-  interventions et fenêtres ;
-- fermeture de la palette par clic sur son arrière-plan ;
-- paramètres fonctionnels, dont le démarrage avec Windows ;
-- fermeture de la fenêtre principale vers la zone de notification ;
-- commandes natives `Ouvrir Scena` et `Quitter Scena` depuis la zone de
-  notification ;
-- interface internationalisée en anglais, français et chinois simplifié,
-  sélectionnée automatiquement depuis la langue d’affichage de Windows ;
-- arrêt de tous les processus Rust possédés par l’instance lors de la sortie.
+- workspace creation, editing, selection, and deletion;
+- adding a program from a currently observed window or from a user-selected
+  `.exe` file;
+- dragging an observed window into a workspace and directly reordering
+  applications that have already been added;
+- identifying a window by executable, Win32 class, and title fragment,
+  including when several windows use the same program;
+- application-specific state capture strategies: File Explorer workspaces store
+  and reopen the captured filesystem directory instead of opening Explorer Home;
+- versioned JSON persistence with atomic writes to
+  `%LOCALAPPDATA%\Scena\workflows.json`;
+- per-monitor horizontal or vertical layouts with any number of panes and a
+  configurable relative size for each role;
+- resizing adjacent panes with a divider in the editor;
+- applying a workspace through a single batch IPC command, including launching
+  and waiting for missing programs;
+- edge-to-edge split placement that compensates for invisible DWM resize
+  borders instead of leaving visual gaps between adjacent applications;
+- exclusive workspace transitions: applying another workspace hides the
+  windows from the previously applied one and restores the new workspace from
+  its cached native handles before running normal matching;
+- stable display persistence through Windows device names, with contextual
+  remapping of legacy identifiers to an otherwise unoccupied display;
+- native tracking of the applied layout: moving a divider between two windows
+  adjusts neighboring windows as a shared group;
+- temporary interventions for any program, with a customizable global
+  shortcut, return stack, instant hiding, and restoration of the previous
+  focus;
+- a unified palette (`Ctrl+Space`) for searching workspaces, interventions,
+  and windows;
+- closing the palette by clicking its background;
+- functional settings, including starting with Windows;
+- closing the main window to the notification area;
+- native `Open Scena` and `Quit Scena` commands from the notification area;
+- an interface localized in English, French, and Simplified Chinese, selected
+  automatically from the Windows display language;
+- shutdown of every owned Rust process when the application exits.
 
-`Quitter Scena` restaure d’abord les interventions masquées, puis termine
-l’interface et ses agents Rust. Les applications utilisateur lancées ou rangées
-par un workflow ne sont jamais tuées par Scena.
+`Quit Scena` first restores hidden interventions, then stops the interface and
+its Rust agents. User applications launched or arranged by a workspace are
+never terminated by Scena.
 
-## Langues
+## Diagnostic logs
 
-Scena utilise le français pour les cultures `fr-*`, le chinois simplifié pour
-`zh-Hans`, `zh-CN`, `zh-SG` et `zh-MY`, et l’anglais dans tous les autres cas.
-Le choix suit la langue d’interface de Windows au démarrage de l’application.
+Scena writes asynchronous, date-based logs to `%LOCALAPPDATA%\Scena\logs`:
 
-## Pile technique
+- `diagnostic-yyyy-MM-dd.log` records technical window resolution, launch,
+  placement, visibility, and foreground operations;
+- `activity-yyyy-MM-dd.log` records high-level actions such as starting Scena,
+  applying or editing a workspace, and selecting a palette result.
 
-- **WinUI 3 / .NET 10** : interface, édition, composition et paramètres ;
-- **C# + Win32** : tray, raccourcis globaux, hooks de déplacement et suivi des
-  séparateurs natifs ;
-- **Rust + Win32** : inventaire des fenêtres et moniteurs, activation, masquage
-  et déplacement ;
-- **named pipe JSONL v1** : communication locale entre l’interface et l’agent ;
-- **Microsoft.Extensions.DependencyInjection** : assemblage des composants.
+Activity logging never records keystrokes, search text, messages, or document
+contents. Diagnostic entries may include executable paths, captured Explorer
+directories, and window titles because those values are required to reproduce
+matching failures. Files older than 14 days are removed automatically. The
+bounded background writer keeps disk I/O out of shortcut and mouse event paths.
 
-WinUI 3 porte donc toute l’interface, mais ne suffit pas à lui seul pour le tray,
-les raccourcis système et les hooks de fenêtres. Ces intégrations utilisent
-Win32 derrière des contrats injectés. Ce choix conserve une UI moderne sans
-imposer à WinUI 3 des responsabilités qu’il n’expose pas nativement.
+## Languages
 
-## Prérequis
+Scena uses French for `fr-*` cultures, Simplified Chinese for `zh-Hans`,
+`zh-CN`, `zh-SG`, and `zh-MY`, and English in every other case. The language is
+selected from the Windows display language when the application starts.
 
-- Windows 10 version 2004 ou ultérieure ;
-- SDK .NET 10 ;
-- Rust 1.85 ou ultérieur ;
-- Windows SDK 10.0.26100 ;
-- toolchain MSVC x64.
+## Technology stack
 
-## Compiler et démarrer
+- **WinUI 3 / .NET 10**: interface, editing, composition, and settings;
+- **C# + Win32**: notification area, global shortcuts, movement hooks, and
+  native divider tracking;
+- **Rust + Win32**: window and monitor inventory, activation, hiding, and
+  movement;
+- **JSONL named pipe v1**: local communication between the interface and the
+  agent;
+- **Microsoft.Extensions.DependencyInjection**: component composition.
+
+WinUI 3 therefore provides the entire interface, but it is not sufficient on
+its own for the notification area, system-wide shortcuts, and window hooks.
+These integrations use Win32 behind injected contracts. This keeps the UI
+modern without assigning responsibilities to WinUI 3 that it does not expose
+natively.
+
+## Requirements
+
+- Windows 10 version 2004 or later;
+- .NET 10 SDK;
+- Rust 1.85 or later;
+- Windows SDK 10.0.26100;
+- x64 MSVC toolchain.
+
+## Build and run
 
 ```powershell
 dotnet restore Scena.slnx --configfile NuGet.Config --runtime win-x64
@@ -78,45 +103,45 @@ dotnet build Scena.slnx --configuration Debug --no-restore -p:Platform=x64
 src\Scena.Desktop\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64\Scena.exe
 ```
 
-La compilation de `Scena.Desktop` compile également `Scena.Agent` avec Cargo et
-copie `scena-agent.exe` à côté de l’exécutable WinUI 3. Le déploiement est
-non-packagé et autonome pour Windows App SDK.
+Building `Scena.Desktop` also builds `Scena.Agent` with Cargo and copies
+`scena-agent.exe` next to the WinUI 3 executable. Deployment is unpackaged and
+self-contained for Windows App SDK.
 
-## Construire l'installeur
+## Build the installer
 
-L'installeur Windows est produit avec Inno Setup 6.3 ou 7. Il publie Scena en
-mode autonome x64, embarque l'agent Rust, crée les entrées du menu Démarrer et
-de désinstallation, puis propose en option un raccourci sur le Bureau.
+The Windows installer is produced with Inno Setup 6.3 or 7. It publishes a
+self-contained x64 build of Scena, bundles the Rust agent, creates Start menu
+and uninstall entries, and optionally creates a desktop shortcut.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-installer.ps1 -Version 0.1.0
 ```
 
-Le résultat est écrit dans
-`artifacts\installer\Scena-Setup-0.1.0-win-x64.exe`. Définissez `ISCC_PATH` si
-le compilateur Inno Setup n'est pas installé dans son dossier standard. Pour
-ne générer que le dossier publiable, ajoutez `-PublishOnly`.
+The result is written to
+`artifacts\installer\Scena-Setup-0.1.0-win-x64.exe`. Set `ISCC_PATH` if the
+Inno Setup compiler is not installed in its standard directory. Add
+`-PublishOnly` to generate only the publishable directory.
 
-Une mise à jour ou une désinstallation arrête `Scena.exe` et son agent
-avant de remplacer les fichiers. La désinstallation retire la valeur
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Scena` ainsi que les
-raccourcis Scena des dossiers Startup utilisateur et commun. Les workspaces de
-`%LOCALAPPDATA%\Scena` restent conservés.
+An update or uninstall stops `Scena.exe` and its agent before replacing files.
+Uninstallation removes the
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Scena` value as well as
+Scena shortcuts from both the user and common Startup directories. Workspaces
+stored under `%LOCALAPPDATA%\Scena` are preserved.
 
-### Publication GitHub
+### GitHub publishing
 
-Le workflow `.github/workflows/release.yml` s'exécute uniquement lorsqu'un tag
-est poussé. Les tags acceptés suivent le format `v1.2.3` ou `1.2.3` :
+The `.github/workflows/release.yml` workflow runs only when a tag is pushed.
+Accepted tags follow the `v1.2.3` or `1.2.3` format:
 
 ```powershell
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-L'action construit et teste Scena sur Windows, crée la Release GitHub si elle
-n'existe pas, puis y dépose le setup x64 et son fichier SHA-256.
+The action builds and tests Scena on Windows, creates the GitHub Release when
+needed, and uploads the x64 setup together with its SHA-256 file.
 
-## Vérifications automatisées
+## Automated checks
 
 ```powershell
 dotnet test Scena.slnx --configuration Debug --no-restore -p:Platform=x64
@@ -129,46 +154,44 @@ cargo test --locked
 Pop-Location
 ```
 
-Les tests .NET couvrent les agrégats, la persistance, les stratégies de layout,
-le protocole IPC, l’exécution des workflows, les interventions et le suivi
-adaptatif. Ils vérifient aussi les conventions structurelles : cinq types de
-premier niveau maximum par dossier et absence des dossiers génériques
-`Application`, `Domain` et `Infrastructure`.
+The .NET tests cover aggregates, persistence, layout strategies, the IPC
+protocol, workspace execution, interventions, and adaptive tracking. They also
+verify structural conventions: no more than five top-level types per directory
+and no generic `Application`, `Domain`, or `Infrastructure` directories.
 
-## Test UI complet
+## Full UI smoke test
 
-Le smoke test pilote le véritable exécutable WinUI 3 via Windows UI Automation.
-Il nécessite une session Windows interactive et déverrouillée.
+The smoke test controls the actual WinUI 3 executable through Windows UI
+Automation. It requires an interactive, unlocked Windows session.
 
 ```powershell
 dotnet build src\Scena.Desktop\Scena.Desktop.csproj --configuration Debug --no-restore -p:Platform=x64
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\Scena.UiSmoke\Run-UiSmoke.ps1
 ```
 
-Le script contrôle notamment le logo et la fenêtre native, les paramètres,
-l’éditeur de workflow, le séparateur adaptatif, l’ajout d’un exécutable, la
-palette, la fermeture vers le tray et l’arrêt des agents possédés. Il sauvegarde
-et restaure le JSON utilisateur ainsi que la valeur de démarrage Windows. Il
-refuse de s’exécuter si une instance de Scena ou de son agent existe déjà.
+The script checks the logo and native window, settings, workspace editor,
+adaptive divider, executable selection, palette, close-to-tray behavior, and
+owned-agent shutdown. It backs up and restores the user's JSON file and Windows
+startup value. It refuses to run when Scena or one of its agents is already
+running.
 
-Un chemin explicite peut être fourni avec
-`-ExecutablePath <chemin-vers-Scena.exe>`. L’option `-SkipTrayQuit` est
-réservée aux sessions distantes qui ne permettent pas d’automatiser le menu
-natif de la zone de notification.
+An explicit path can be supplied with
+`-ExecutablePath <path-to-Scena.exe>`. The `-SkipTrayQuit` option is reserved
+for remote sessions that cannot automate the native notification-area menu.
 
 ## Modules
 
-| Module | Responsabilité |
+| Module | Responsibility |
 |---|---|
-| `Scena.Workflows` | Agrégat workflow, programmes, critères, placements, interventions et persistance JSON |
-| `Scena.Layouts` | Géométrie normalisée et stratégies de split proportionnel |
-| `Scena.Scenes` | Identifiants et primitives de rôles réutilisés par le moteur de layout |
-| `Scena.Agent` | Adaptateurs Win32 et serveur IPC natif Rust |
-| `Scena.AgentControl` | Client IPC typé, session et supervision du processus agent |
-| `Scena.Desktop` | UI WinUI 3 et fonctionnalités orientées usage assemblées au composition root |
-| `Scena.Core.Tests` | Tests métier, IPC et conventions structurelles |
-| `Scena.Desktop.Tests` | Tests des fonctionnalités Desktop sans ouvrir l’interface |
-| `Scena.UiSmoke` | Validation bout en bout sur un bureau Windows interactif |
+| `Scena.Workflows` | Workspace aggregate, programs, matching criteria, placements, interventions, and JSON persistence |
+| `Scena.Layouts` | Normalized geometry and proportional split strategies |
+| `Scena.Scenes` | Reusable role identifiers and primitives used by the layout engine |
+| `Scena.Agent` | Win32 adapters and native Rust IPC server |
+| `Scena.AgentControl` | Typed IPC client, session, and agent-process supervision |
+| `Scena.Desktop` | WinUI 3 interface and user-facing features assembled by the composition root |
+| `Scena.Core.Tests` | Business behavior, IPC, and structural convention tests |
+| `Scena.Desktop.Tests` | Desktop feature tests that do not open the interface |
+| `Scena.UiSmoke` | End-to-end validation on an interactive Windows desktop |
 
-Les décisions et les flux d’exécution sont détaillés dans
+Architecture decisions and execution flows are detailed in
 [`docs/architecture.md`](docs/architecture.md).

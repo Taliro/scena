@@ -11,6 +11,7 @@ internal static class AdaptiveTrackingNativeMethods
     internal const uint WinEventSkipOwnProcess = 0x0002;
     internal const uint SwpNoActivate = 0x0010;
     internal const uint SwpNoZOrder = 0x0004;
+    internal const uint ExtendedFrameBounds = 9;
 
     internal delegate void WinEventDelegate(
         nint hook,
@@ -38,6 +39,13 @@ internal static class AdaptiveTrackingNativeMethods
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool GetWindowRect(nint window, out NativeRect rect);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmGetWindowAttribute(
+        nint window,
+        uint attribute,
+        out NativeRect value,
+        uint valueSize);
 
     [DllImport("user32.dll")]
     internal static extern uint GetWindowThreadProcessId(nint window, out uint processId);

@@ -1,4 +1,5 @@
 using Scena.AgentControl.Snapshots;
+using Scena.Desktop.Programs.Capture.Shell;
 using Scena.Desktop.WorkflowExecution.Matching;
 using Scena.Workflows.Identity;
 using Scena.Workflows.Matching;
@@ -95,6 +96,55 @@ public sealed class ProgramWindowMatchStrategyTests
     }
 
     [Fact]
+    public void StatefulShellTargetDoesNotReuseAnExplorerAtAnotherLocation()
+    {
+        string path = Path.GetFullPath(@"C:\Windows\explorer.exe");
+        ProgramReference program = new(
+            new ProgramId("game-folder"),
+            "Games",
+            @"C:\Game",
+            ProgramOrigin.Observed,
+            ProgramLaunchKind.ShellTarget,
+            path,
+            new WindowMatchCriteria("CabinetWClass", "Games"));
+        WindowSnapshot otherFolder = Window("0x1", path, "Documents", "CabinetWClass");
+
+        WindowSnapshot? match = new ProgramWindowMatchStrategy().FindMatch(
+            program,
+            [otherFolder],
+            new HashSet<string>());
+
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void ExplorerStateStrategyMatchesTheActualShellDirectoryInsteadOfTheTitle()
+    {
+        string executable = Path.GetFullPath(@"C:\Windows\explorer.exe");
+        string expected = Directory.GetCurrentDirectory();
+        string other = Path.GetTempPath();
+        ProgramReference program = new(
+            new ProgramId("captured-folder"),
+            "Folder",
+            expected,
+            ProgramOrigin.Observed,
+            ProgramLaunchKind.ShellTarget,
+            executable,
+            new WindowMatchCriteria("CabinetWClass", "Identical title"));
+        WindowSnapshot wrong = Window("0x1", executable, "Identical title", "CabinetWClass");
+        WindowSnapshot correct = Window("0x2", executable, "Identical title", "CabinetWClass");
+        FileExplorerWindowMatchStrategy strategy = new(new DictionaryLocationResolver(new Dictionary<string, string>()
+        {
+            [wrong.Handle] = other,
+            [correct.Handle] = expected,
+        }));
+
+        WindowSnapshot? match = strategy.FindMatch(program, [wrong, correct], new HashSet<string>());
+
+        Assert.Same(correct, match);
+    }
+
+    [Fact]
     public void AmbiguousExecutableCandidatesDoNotIgnoreTheConfiguredMatcher()
     {
         string path = Path.GetFullPath(@"C:\Apps\Browser.exe");
@@ -140,4 +190,11 @@ public sealed class ProgramWindowMatchStrategyTests
 
     private static WindowSnapshot Window(string handle, string path, string title, string className) =>
         new(handle, 1, path, title, className, new WindowBounds(0, 0, 100, 100), true);
+
+    private sealed class DictionaryLocationResolver(IReadOnlyDictionary<string, string> locations) :
+        IShellWindowLocationResolver
+    {
+        public string? ResolveDirectory(string windowHandle) =>
+            locations.TryGetValue(windowHandle, out string? location) ? location : null;
+    }
 }

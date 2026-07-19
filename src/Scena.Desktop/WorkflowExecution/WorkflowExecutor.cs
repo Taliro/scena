@@ -1,4 +1,6 @@
 using Scena.AgentControl.Client;
+using Scena.Desktop.Diagnostics.Logging;
+using Scena.Desktop.Diagnostics.Logging.Writers;
 using Scena.Desktop.WorkflowExecution.Planning;
 using Scena.Desktop.WorkflowExecution.Resolution;
 using Scena.Workflows.Model;
@@ -9,8 +11,11 @@ public sealed class WorkflowExecutor(
     IDesktopSnapshotReader snapshotReader,
     IWorkflowWindowResolver windowResolver,
     IWorkflowExecutionPlanner executionPlanner,
-    IWindowMover windowMover) : IWorkflowExecutor
+    IWindowMover windowMover,
+    IDiagnosticLogger? diagnosticLogger = null) : IWorkflowExecutor
 {
+    private readonly IDiagnosticLogger _log = diagnosticLogger ?? NullDiagnosticLogger.Instance;
+
     public async Task<WorkflowExecutionResult> ApplyAsync(
         Workflow workflow,
         CancellationToken cancellationToken = default)
@@ -32,6 +37,12 @@ public sealed class WorkflowExecutor(
             .ResolveAsync(persistentRoles, initialSnapshot, cancellationToken)
             .ConfigureAwait(false);
         WorkflowExecutionPlan plan = executionPlanner.Create(resolution);
+        foreach (WorkflowMoveTarget target in plan.Targets)
+        {
+            _log.Info(
+                $"Workspace move planned. Role=\"{target.RoleName}\"; handle={target.Handle}; " +
+                $"bounds=({target.Bounds.Left},{target.Bounds.Top},{target.Bounds.Width},{target.Bounds.Height}).");
+        }
 
         WorkflowMoveTarget[] appliedTargets = [];
         if (plan.Targets.Count > 0)
@@ -51,6 +62,9 @@ public sealed class WorkflowExecutor(
             appliedTargets = plan.Targets
                 .Where(target => movedHandles.Contains(target.Handle))
                 .ToArray();
+            _log.Info(
+                $"Workspace movement batch completed. Requested={plan.Targets.Count}; " +
+                $"confirmed={appliedTargets.Length}.");
         }
 
         return new WorkflowExecutionResult(appliedTargets, plan.MissingRoles);

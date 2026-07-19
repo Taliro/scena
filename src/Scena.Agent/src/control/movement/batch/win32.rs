@@ -3,10 +3,11 @@ use std::io;
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BeginDeferWindowPos, DeferWindowPos, EndDeferWindowPos, IsIconic, IsZoomed, SW_SHOWNOACTIVATE,
-    SWP_NOACTIVATE, SWP_NOZORDER, ShowWindow,
+    SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW, ShowWindow,
 };
 
 use crate::control::handle::parse_live_handle;
+use crate::control::movement::frame::compensate_for_invisible_frame;
 use crate::control::movement::presentation::WindowPresentation;
 use crate::control::{ControlError, WindowBatchMover, WindowMove};
 
@@ -38,6 +39,7 @@ impl WindowBatchMover for Win32WindowBatchMover {
         }
 
         for (window, movement, _) in &native_windows {
+            let outer_bounds = compensate_for_invisible_frame(*window, movement.bounds);
             // SAFETY: every HWND was validated before the batch began. The
             // HDWP returned by each successful call owns the accumulated work.
             position_info = unsafe {
@@ -45,11 +47,11 @@ impl WindowBatchMover for Win32WindowBatchMover {
                     position_info,
                     *window,
                     std::ptr::null_mut(),
-                    movement.bounds.left,
-                    movement.bounds.top,
-                    movement.bounds.width,
-                    movement.bounds.height,
-                    SWP_NOACTIVATE | SWP_NOZORDER,
+                    outer_bounds.left,
+                    outer_bounds.top,
+                    outer_bounds.width,
+                    outer_bounds.height,
+                    SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW,
                 )
             };
             if position_info.is_null() {

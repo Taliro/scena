@@ -1,11 +1,13 @@
 use std::io;
 
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    IsIconic, IsZoomed, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, ShowWindow,
+    IsIconic, IsZoomed, SW_SHOWNOACTIVATE, SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW,
+    SetWindowPos, ShowWindow,
 };
 
 use crate::catalog::WindowBounds;
 use crate::control::handle::parse_live_handle;
+use crate::control::movement::frame::compensate_for_invisible_frame;
 use crate::control::movement::presentation::WindowPresentation;
 use crate::control::{ControlError, WindowMover};
 
@@ -37,17 +39,19 @@ impl WindowMover for Win32WindowMover {
             unsafe { ShowWindow(window, SW_SHOWNOACTIVATE) };
         }
 
+        let outer_bounds = compensate_for_invisible_frame(window, bounds);
+
         // SAFETY: window is a live HWND. SetWindowPos does not retain it and
         // flags preserve focus and z-order while applying geometry directly.
         let succeeded = unsafe {
             SetWindowPos(
                 window,
                 std::ptr::null_mut(),
-                bounds.left,
-                bounds.top,
-                bounds.width,
-                bounds.height,
-                SWP_NOACTIVATE | SWP_NOZORDER,
+                outer_bounds.left,
+                outer_bounds.top,
+                outer_bounds.width,
+                outer_bounds.height,
+                SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW,
             )
         };
         if succeeded == 0 {

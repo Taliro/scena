@@ -205,3 +205,8 @@ for remote sessions that cannot automate the native notification-area menu.
 
 Architecture decisions and execution flows are detailed in
 [`docs/architecture.md`](docs/architecture.md).
+
+
+## Roadmap
+- [ ] Add shortcut for move windows between Screen -> when move left or right, modal commng like action above.
+- [ ] Add shortcut for move windows between layout (one shortcut, modal comming and ask user to choose move windows. They can use arrow to move)
